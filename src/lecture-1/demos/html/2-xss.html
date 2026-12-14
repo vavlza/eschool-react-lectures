@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>XSS через innerHTML</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <main class="xss">
+    <form id="form">
+      <input id="comment" placeholder="Оставьте комментарий" autocomplete="off" />
+      <button type="submit">Отправить</button>
+      <button type="button" id="fill">Вставить вредоносный текст</button>
+    </form>
+
+    <div class="outputs">
+      <div>
+        <h4>display.innerHTML = input.value</h4>
+        <div id="unsafe" class="output"></div>
+      </div>
+      <div>
+        <h4>display.textContent = input.value</h4>
+        <div id="safe" class="output"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const input = document.getElementById('comment');
+    const payload = `<img src=x onerror="alert('Украдены куки!')">`;
+
+    document.getElementById('fill').addEventListener('click', () => {
+      input.value = payload;
+    });
+
+    document.getElementById('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      // Одна и та же строка, два способа положить её на страницу
+      document.getElementById('unsafe').innerHTML = input.value;
+      document.getElementById('safe').textContent = input.value;
+    });
+  </script>
+</body>
+
+</html>

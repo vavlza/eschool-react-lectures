@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Счётчик: где хранить состояние</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <!-- 1: Состояние живёт в переменной
+       После каждого изменения нужно самому вызвать render(), иначе на экране ничего не поменяется -->
+  <main class="simple">
+    <div id="counters">
+      <button data-counter="tea" data-label="Чай">Чай: 0</button>
+      <button data-counter="coffee" data-label="Кофе">Кофе: 0</button>
+      <button data-counter="cocoa" data-label="Какао">Какао: 0</button>
+    </div>
+    <p>Всего кликов: <b id="total">0</b></p>
+    <button id="reset">Сбросить всё</button>
+  </main>
+
+  <script>
+    // Состояние — единственный источник правды
+    const counts = { tea: 0, coffee: 0, cocoa: 0 };
+
+    // Страница целиком строится из состояния
+    function render() {
+      for (const button of document.querySelectorAll('[data-counter]')) {
+        const name = button.dataset.counter;
+        button.textContent = `${button.dataset.label}: ${counts[name]}`;
+      }
+      document.getElementById('total').textContent = Object.values(counts).reduce((sum, count) => sum + count, 0);
+    }
+
+    document.getElementById('counters').addEventListener('click', (event) => {
+      const name = event.target.dataset.counter;
+      if (!name) {
+        return;
+      }
+      counts[name] += 1;
+      render();
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      for (const name of Object.keys(counts)) {
+        counts[name] = 0;
+      }
+      render();
+    });
+
+    render();
+  </script>
+
+  <!-- 2: Состоянием владеет сам DOM, значение лежит в data-атрибуте кнопки.
+       Переменных нет, писать нужно меньше, но и узнать «общее состояние» можно только обойдя все кнопки -->
+  <!--
+  <main class="simple">
+    <div id="counters">
+      <button data-name="Чай" data-value="0">Чай: 0</button>
+      <button data-name="Кофе" data-value="0">Кофе: 0</button>
+      <button data-name="Какао" data-value="0">Какао: 0</button>
+    </div>
+    <p>Всего кликов: <b id="total">0</b></p>
+    <button id="reset">Сбросить всё</button>
+  </main>
+
+  <script>
+    document.getElementById('counters').addEventListener('click', (event) => {
+      if (!event.target.dataset.value) {
+        return;
+      }
+      event.target.dataset.value = Number(event.target.dataset.value) + 1;
+      event.target.textContent = `${event.target.dataset.name}: ${event.target.dataset.value}`;
+      renderTotal();
+    });
+
+    // Состояния в переменной нет, поэтому сумму приходится собирать по всем кнопкам
+    function renderTotal() {
+      const total = [...document.querySelectorAll('[data-value]')].reduce(
+        (sum, button) => sum + Number(button.dataset.value),
+        0,
+      );
+      document.getElementById('total').textContent = total;
+    }
+
+    document.getElementById('reset').addEventListener('click', () => {
+      for (const button of document.querySelectorAll('[data-value]')) {
+        button.dataset.value = 0;
+        button.textContent = `${button.dataset.name}: 0`;
+      }
+      renderTotal();
+    });
+  </script>
+  -->
+</body>
+
+</html>
