@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Форма заказа: чистый HTML</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <main id="app" class="form"></main>
+
+  <script>
+    // Данные заказа и расчёты. Оба способа сборки формы работают с ними одинаково
+
+    const initialOrder = {
+      laptops: [
+        { id: 'macbook', name: 'MacBook Air', price: 129990, qty: 0, option: false, optionLabel: 'Гарантия на 2 года', optionPrice: 19990 },
+        { id: 'thinkpad', name: 'ThinkPad X1', price: 169990, qty: 0, option: false, optionLabel: 'Гарантия на 2 года', optionPrice: 24990 },
+      ],
+      accessories: [
+        { id: 'mouse', name: 'Мышь', price: 3990, qty: 0, option: false, optionLabel: 'Беспроводная', optionPrice: 1000 },
+        { id: 'keyboard', name: 'Клавиатура', price: 7990, qty: 0, option: false, optionLabel: 'Подсветка', optionPrice: 2000 },
+      ],
+      delivery: { courier: false, floor: false, loaders: 0, pickup: false },
+    };
+
+    const SECTION_TITLES = { laptops: 'Ноутбуки', accessories: 'Аксессуары' };
+
+    const format = (value) => `${value.toLocaleString('ru-RU')} ₽`;
+
+    const findProduct = (source, section, id) => source[section].find((product) => product.id === id);
+
+    const productSum = (product) => product.qty * (product.price + (product.option ? product.optionPrice : 0));
+
+    const changedFields = (product, initial) =>
+      Number(product.qty !== initial.qty) + Number(product.option !== initial.option);
+
+    const productsTotal = (products) => products.reduce((sum, product) => sum + productSum(product), 0);
+
+    const deliveryTotal = (delivery) =>
+      (delivery.courier ? 490 : 0) + (delivery.floor ? 300 : 0) + delivery.loaders * 500;
+
+    const changedDeliveryFields = (delivery) =>
+      ['courier', 'floor', 'pickup'].filter((name) => delivery[name]).length + Number(delivery.loaders > 0);
+
+    function totals(order) {
+      const products = [...order.laptops, ...order.accessories];
+      return {
+        qty: products.reduce((sum, product) => sum + product.qty, 0),
+        options:
+          products.filter((product) => product.option).length +
+          ['courier', 'floor', 'pickup'].filter((name) => order.delivery[name]).length,
+        total: productsTotal(order.laptops) + productsTotal(order.accessories) + deliveryTotal(order.delivery),
+      };
+    }
+  </script>
+
+  <!-- Способ 1: «компоненты» собирают DOM через createElement. Узлы создаются один раз,
+       а после каждого изменения состояния каждый компонент вручную обновляет свои узлы -->
+  <script>
+    let order = structuredClone(initialOrder);
+    let sent = false;
+    const app = document.getElementById('app');
+
+    // Любое изменение состояния заканчивается вызовом sync():
+    // каждый компонент заново переносит состояние в свои узлы
+    function change(mutate) {
+      mutate();
+      sent = false;
+      sync();
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) {
+        node.className = className;
+      }
+      if (text !== undefined) {
+        node.textContent = text;
+      }
+      return node;
+    }
+
+    // ---------- «Компоненты» ----------
+    // Каждый создаёт свои узлы один раз. В update() он сам решает, какие узлы зависят от состояния
+
+    function Button(label, className, onClick, isDisabled) {
+      const root = el('button', `btn ${className}`, label);
+      root.type = 'button';
+      root.addEventListener('click', onClick);
+      return {
+        root,
+        update() {
+          root.disabled = isDisabled ? isDisabled() : false;
+        }
+      };
+    }
+
+    function Counter(getValue, onChange) {
+      const value = el('span', 'value');
+      const decrement = Button('−', 'secondary sm', () => onChange(Math.max(0, getValue() - 1)));
+      const increment = Button('+', 'secondary sm', () => onChange(getValue() + 1));
+      const fragment = document.createDocumentFragment();
+      fragment.append(decrement.root, value, increment.root);
+      const root = el('div', 'counter');
+      root.append(fragment);
+      return {
+        root,
+        update() {
+          value.textContent = getValue();
+        }
+      };
+    }
+
+    function Checkbox(label, getChecked, onChange) {
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.addEventListener('change', () => onChange(input.checked));
+      const root = el('label', 'checkbox');
+      root.append(input, label);
+      return {
+        root,
+        update() {
+          input.checked = getChecked();
+        }
+      };
+    }
+
+    function ProductCard(section, id) {
+      const initial = findProduct(initialOrder, section, id);
+      const current = () => findProduct(order, section, id);
+      const set = (patch) => change(() => Object.assign(current(), patch));
+
+      const sum = el('span', 'sum');
+      const reset = Button('Сбросить', 'link sm', () => change(() => Object.assign(current(), initial)));
+      const header = el('header', 'product-header');
+      header.append(el('span', 'name', initial.name), el('span', 'price', format(initial.price)), sum, reset.root);
+
+      const counter = Counter(() => current().qty, (qty) => set({ qty }));
+      const option = Checkbox(
+        `${initial.optionLabel} (+${format(initial.optionPrice)})`,
+        () => current().option,
+        (value) => set({ option: value }),
+      );
+      const optionWrapper = el('div', 'mt-2');
+      optionWrapper.append(option.root);
+
+      const root = el('article', 'product');
+      root.append(header, counter.root, optionWrapper);
+
+      return {
+        root,
+        update() {
+          sum.textContent = format(productSum(current()));
+          root.classList.toggle('changed', changedFields(current(), initial) > 0);
+          counter.update();
+          option.update();
+        },
+      };
+    }
+
+    function Section(title, stats, onReset, children) {
+      const changed = el('span', 'badge');
+      const total = el('span', 'total');
+      const reset = Button('Сбросить раздел', 'secondary sm push', onReset);
+      const header = el('header', 'section-header');
+      header.append(el('h2', '', title), changed, total, reset.root);
+
+      const root = el('section', 'section');
+      root.append(header, ...children.map((child) => child.root));
+
+      return {
+        root,
+        update() {
+          changed.textContent = `изменено: ${stats().changed}`;
+          total.textContent = format(stats().total);
+          children.forEach((child) => child.update());
+        },
+      };
+    }
+
+    function ProductSection(section) {
+      const cards = initialOrder[section].map((product) => ProductCard(section, product.id));
+      return Section(
+        SECTION_TITLES[section],
+        () => ({
+          changed: order[section].reduce(
+            (sum, product, index) => sum + changedFields(product, initialOrder[section][index]),
+            0,
+          ),
+          total: productsTotal(order[section]),
+        }),
+        () => change(() => { order[section] = structuredClone(initialOrder[section]); }),
+        cards,
+      );
+    }
+
+    function DeliverySection() {
+      const current = () => order.delivery;
+      const set = (patch) => change(() => Object.assign(current(), patch));
+
+      const courier = Checkbox('Курьером (+490 ₽)', () => current().courier, (value) => set({ courier: value }));
+      const floor = Checkbox('Поднять на этаж (+300 ₽)', () => current().floor, (value) => set({ floor: value }));
+      const loaders = Counter(() => current().loaders, (value) => set({ loaders: value }));
+      const pickup = Checkbox('Самовывоз', () => current().pickup, (value) => set({ pickup: value }));
+
+      // Вложенные опции не пересоздаются, а скрываются. За этим тоже придётся следить вручную
+      const row = el('div', 'row');
+      row.append(loaders.root, 'Грузчики (+500 ₽ за человека)');
+      const nested = el('div', 'nested');
+      nested.append(floor.root, row);
+      const nestedBlock = {
+        root: nested,
+        update() {
+          nested.hidden = !current().courier;
+          floor.update();
+          loaders.update();
+        },
+      };
+      const pickupWrapper = el('div', 'mt-2');
+      pickupWrapper.append(pickup.root);
+
+      return Section(
+        'Доставка',
+        () => ({ changed: changedDeliveryFields(current()), total: deliveryTotal(current()) }),
+        () => change(() => { order.delivery = structuredClone(initialOrder.delivery); }),
+        [courier, nestedBlock, { root: pickupWrapper, update: pickup.update }],
+      );
+    }
+
+    function Summary() {
+      const submit = Button('Отправить заказ', '', () => { sent = true; sync(); }, () => totals(order).total === 0);
+      const reset = Button('Сбросить всё', 'secondary', () => change(() => { order = structuredClone(initialOrder); }));
+      const actions = el('div', 'actions');
+      actions.append(submit.root, reset.root);
+
+      const text = el('p');
+      const root = el('section', 'summary');
+      root.append(text, actions);
+
+      return {
+        root,
+        update() {
+          const { qty, options, total } = totals(order);
+          text.replaceChildren(
+            'Товаров: ', el('b', '', qty),
+            ' · Опций: ', el('b', '', options),
+            ' · Итого: ', el('b', '', format(total)),
+          );
+          submit.update();
+        },
+      };
+    }
+
+    // ---------- Сборка формы ----------
+
+    const summary = Summary();
+    const sections = [ProductSection('laptops'), ProductSection('accessories'), DeliverySection()];
+    const orderView = el('pre', 'order');
+    app.append(el('h1', '', 'Оформление заказа'), summary.root, ...sections.map((section) => section.root), orderView);
+
+    function sync() {
+      summary.update();
+      sections.forEach((section) => section.update());
+      orderView.hidden = !sent;
+      orderView.textContent = JSON.stringify(order, null, 2);
+    }
+
+    sync();
+  </script>
+
+  <!-- Способ 2: «компоненты» возвращают шаблонные строки. Состояние одно: после любого действия
+       форма заново собирается в строку и вставляется через innerHTML -->
+  <!--
+  <script>
+    let order = structuredClone(initialOrder);
+    let sent = false;
+    const app = document.getElementById('app');
+
+    // ---------- «Компоненты». Каждый возвращает строку ----------
+    // Слушатель к строке не прикрепишь, поэтому адрес поля приходится писать в data-атрибуты
+
+    const Button = (label, className, attrs = '') =>
+      `<button type="button" class="btn ${className}" ${attrs}>${label}</button>`;
+
+    const Counter = (value, attrs = '') => `
+      <div class="counter">
+        ${Button('−', 'secondary sm', `${attrs} data-step="-1"`)}
+        <span class="value">${value}</span>
+        ${Button('+', 'secondary sm', `${attrs} data-step="1"`)}
+      </div>`;
+
+    const Checkbox = (label, checked, attrs) => `
+      <label class="checkbox">
+        <input type="checkbox" ${attrs} ${checked ? 'checked' : ''}>
+        ${label}
+      </label>`;
+
+    const Section = (title, changed, total, resetAttrs, body) => `
+      <section class="section">
+        <header class="section-header">
+          <h2>${title}</h2>
+          <span class="badge">изменено: ${changed}</span>
+          <span class="total">${format(total)}</span>
+          ${Button('Сбросить раздел', 'secondary sm push', resetAttrs)}
+        </header>
+        ${body}
+      </section>`;
+
+    const ProductCard = (section, product, initial) => {
+      const attrs = `data-section="${section}" data-id="${product.id}"`;
+      const changed = changedFields(product, initial) > 0;
+      return `
+        <article class="product ${changed ? 'changed' : ''}">
+          <header class="product-header">
+            <span class="name">${product.name}</span>
+            <span class="price">${format(product.price)}</span>
+            <span class="sum">${format(productSum(product))}</span>
+            ${Button('Сбросить', 'link sm', `${attrs} data-reset="product"`)}
+          </header>
+          ${Counter(product.qty, attrs)}
+          <div class="mt-2">
+            ${Checkbox(`${product.optionLabel} (+${format(product.optionPrice)})`, product.option, `${attrs} data-field="option"`)}
+          </div>
+        </article>`;
+    };
+
+    const ProductSection = (section) => Section(
+      SECTION_TITLES[section],
+      order[section].reduce((sum, product, index) => sum + changedFields(product, initialOrder[section][index]), 0),
+      productsTotal(order[section]),
+      `data-section="${section}" data-reset="section"`,
+      order[section].map((product, index) => ProductCard(section, product, initialOrder[section][index])).join(''),
+    );
+
+    const DeliverySection = () => {
+      const delivery = order.delivery;
+      const nested = `
+        <div class="nested">
+          ${Checkbox('Поднять на этаж (+300 ₽)', delivery.floor, 'data-delivery="floor"')}
+          <div class="row">
+            ${Counter(delivery.loaders)}
+            <span>Грузчики (+500 ₽ за человека)</span>
+          </div>
+        </div>`;
+      return Section(
+        'Доставка',
+        changedDeliveryFields(delivery),
+        deliveryTotal(delivery),
+        'data-reset="delivery"',
+        Checkbox('Курьером (+490 ₽)', delivery.courier, 'data-delivery="courier"') +
+          (delivery.courier ? nested : '') +
+          `<div class="mt-2">${Checkbox('Самовывоз', delivery.pickup, 'data-delivery="pickup"')}</div>`,
+      );
+    };
+
+    const Summary = () => {
+      const { qty, options, total } = totals(order);
+      return `
+        <section class="summary">
+          <p>Товаров: <b>${qty}</b> · Опций: <b>${options}</b> · Итого: <b>${format(total)}</b></p>
+          <div class="actions">
+            ${Button('Отправить заказ', '', total ? 'data-submit' : 'data-submit disabled')}
+            ${Button('Сбросить всё', 'secondary', 'data-reset="all"')}
+          </div>
+        </section>`;
+    };
+
+    // ---------- Вся форма — одна большая строка ----------
+    const view = () => `
+      <h1>Оформление заказа</h1>
+      ${Summary()}
+      ${ProductSection('laptops')}
+      ${ProductSection('accessories')}
+      ${DeliverySection()}
+      ${sent ? `<pre class="order">${JSON.stringify(order, null, 2)}</pre>` : ''}`;
+
+    function render() {
+      app.innerHTML = view();
+    }
+
+    // ---------- Обработчики ----------
+    // Узлы после каждого render() создаются заново, поэтому слушатели живут на общем родителе
+
+    app.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) {
+        return;
+      }
+      const section = button.dataset.section;
+      const id = button.dataset.id;
+
+      if (button.dataset.step) {
+        if (section) {
+          const product = findProduct(order, section, id);
+          product.qty = Math.max(0, product.qty + Number(button.dataset.step));
+        } else {
+          order.delivery.loaders = Math.max(0, order.delivery.loaders + Number(button.dataset.step));
+        }
+        sent = false;
+      } else if (button.dataset.reset === 'all') {
+        order = structuredClone(initialOrder);
+        sent = false;
+      } else if (button.dataset.reset === 'section') {
+        order[section] = structuredClone(initialOrder[section]);
+        sent = false;
+      } else if (button.dataset.reset === 'product') {
+        order[section] = order[section].map((product) =>
+          product.id === id ? structuredClone(findProduct(initialOrder, section, id)) : product,
+        );
+        sent = false;
+      } else if (button.dataset.submit !== undefined) {
+        sent = true;
+      } else {
+        return;
+      }
+      render();
+    });
+
+    app.addEventListener('change', (event) => {
+      const input = event.target;
+      if (input.dataset.field === 'option') {
+        findProduct(order, input.dataset.section, input.dataset.id).option = input.checked;
+      } else {
+        order.delivery[input.dataset.delivery] = input.checked;
+      }
+      sent = false;
+      render();
+    });
+
+    render();
+  </script>
+  -->
+</body>
+
+</html>
