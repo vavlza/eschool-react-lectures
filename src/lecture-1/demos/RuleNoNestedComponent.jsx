@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-// Компонент объявлен снаружи. Это один и тот же тип, поэтому его стейт живёт, пока живёт страница
 const StableInput = () => {
   const [value, setValue] = useState('');
   return (
@@ -16,8 +15,6 @@ const StableInput = () => {
 const RuleNoNestedComponent = () => {
   const [ticks, setTicks] = useState(0);
 
-  // 💀 При каждом рендере родителя создаётся новая функция, то есть новый компонент.
-  //    Для React это другой тип: старый размонтируется, новый монтируется, введённый текст пропадает
   const NestedInput = () => {
     const [value, setValue] = useState('');
     return (

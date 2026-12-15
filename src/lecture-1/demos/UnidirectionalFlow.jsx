@@ -1,9 +1,7 @@
 import { useState } from 'react';
 
-// Ребёнок только показывает то, что получил
 const Child = ({ value, multiplier = 1 }) => <p>{value * multiplier}</p>;
 
-// Ребёнок не может менять стейт родителя напрямую, но может вызвать функцию, которую родитель передал
 const Child2 = ({ value, pow = 1, onClick }) => {
   const currValue = value ** pow;
 
@@ -19,7 +17,7 @@ const Child2 = ({ value, pow = 1, onClick }) => {
 
 const Parent = () => {
   const [state, setState] = useState(0);
-  // Нечётное число оставляем как есть, чётное обнуляем
+  
   const clear = (val) => setState(val % 2 ? val : 0);
 
   return (

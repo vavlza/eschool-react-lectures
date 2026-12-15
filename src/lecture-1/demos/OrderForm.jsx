@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 
-// ---------- Данные ----------
-
 const initialOrder = {
   laptops: [
     {
@@ -60,8 +58,6 @@ const productsTotal = (products) => products.reduce((sum, product) => sum + prod
 const deliveryTotal = (delivery) =>
   (delivery.courier ? 490 : 0) + (delivery.floor ? 300 : 0) + delivery.loaders * 500;
 
-// ---------- Компоненты ----------
-
 const BUTTON_VARIANTS = {
   primary: 'bg-sky-600 text-white hover:bg-sky-700',
   secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
@@ -98,7 +94,6 @@ const Counter = ({ value, onChange }) => (
   </div>
 );
 
-// Отступы чекбокса оставляем браузерными: Tailwind их сбрасывает
 const Checkbox = ({ checked, onChange, children }) => (
   <label className="flex items-center gap-2 text-sm/normal">
     <input
@@ -178,9 +173,11 @@ const ProductSection = ({ title, products, initial, onChange, onReset }) => {
 };
 
 const DeliverySection = ({ delivery, onChange, onReset }) => {
-  const changed =
-    ['courier', 'floor', 'pickup'].filter((name) => delivery[name]).length +
-    Number(delivery.loaders > 0);
+  const changed = [
+    'courier', 
+    'floor', 
+    'pickup'
+  ].filter((name) => delivery[name]).length + Number(delivery.loaders > 0);
 
   return (
     <Section title="Доставка" changed={changed} total={deliveryTotal(delivery)} onReset={onReset}>
@@ -233,9 +230,6 @@ const Summary = ({ order, onSubmit, onReset }) => {
   );
 };
 
-// ---------- Форма ----------
-// Всё состояние живёт здесь. Вниз уходят значения и колбэки, сбрасывать можно всё, раздел или один товар
-
 const OrderForm = () => {
   const [order, setOrder] = useState(initialOrder);
   const [sent, setSent] = useState(false);
@@ -280,7 +274,6 @@ const OrderForm = () => {
       />
 
       {sent && (
-        // Моноширинный шрифт браузера: font-mono подставит другой
         <pre className="overflow-auto rounded-xl bg-slate-900 p-4 font-[monospace] text-xs leading-5 text-white">
           {JSON.stringify(order, null, 2)}
         </pre>

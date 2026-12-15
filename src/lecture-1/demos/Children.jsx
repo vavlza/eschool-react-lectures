@@ -1,5 +1,3 @@
-// children — это всё, что записано между открывающим и закрывающим тегами компонента.
-// Если тег одиночный, children равно undefined, и на его месте ничего не выводится
 const Card = ({ emoji, name, price, children }) => (
   <div className="card flex flex-col items-start gap-1">
     <span className="text-4xl">{emoji}</span>
