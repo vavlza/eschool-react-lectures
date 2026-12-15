@@ -34,9 +34,9 @@ npm run dev
 
 Часть демо показывает код, который так писать нельзя. ESLint на него ругается, и эти замечания оставлены намеренно: так и задумано. Из-за них `npm run lint` завершается с ошибкой.
 
-| демо                                                                  | На что ругается линтер                                                          |
+| демо                                                                   | На что ругается линтер                                                          |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Purity.jsx`, `KeyRandom.jsx`                                          | нечистые компоненты: `react-hooks/purity`, `react-hooks/globals`                |
+| `Purity.jsx`, `Keys.jsx`                                               | нечистые компоненты: `react-hooks/purity`, `react-hooks/globals`                |
 | `RuleNoMutation.jsx`                                                   | изменение пропсов и стейта напрямую: `react-hooks/immutability`                 |
 | `RuleNoNestedComponent.jsx`                                            | компонент, объявленный внутри компонента: `react-hooks/static-components`       |
 | `HooksRules.jsx`                                                       | условный вызов хука: `react-hooks/rules-of-hooks`                               |
