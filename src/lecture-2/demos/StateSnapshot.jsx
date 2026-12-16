@@ -27,14 +27,13 @@ const StateSnapshot = () => {
 
   const delayed = () => {
     setCount(count + 1);
-    // Через полторы секунды count здесь всё ещё равен значению на момент клика
     setTimeout(() => {
       setCount(count + 1);
       setNote(
-        `Отложенный вызов сработал: setCount(${count} + 1). За полторы секунды count в обработчике не изменился`
+        `Отложенный вызов сработал: setCount(${count} + 1). За 3 с count в обработчике не изменился`
       );
-    }, 1500);
-    setNote(`Сейчас: setCount(${count} + 1). Через 1,5 с сработает ещё раз с тем же count`);
+    }, 3000);
+    setNote(`Сейчас: setCount(${count} + 1). Через 3 с сработает ещё раз с тем же count`);
   };
 
   return (
