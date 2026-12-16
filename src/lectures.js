@@ -8,7 +8,7 @@ const LECTURES = [
   {
     id: 'lecture-1',
     title: 'Лекция 1',
-    slides: '',
+    slides: 'https://docs.google.com/presentation/d/1i5Hr_d6Fr8G7x9cqogbPLd3hLk6WkFfsJl1oko7-bas/',
     demos: [
       {
         id: 'order-form',
@@ -69,7 +69,7 @@ const LECTURES = [
   {
     id: 'lecture-2',
     title: 'Лекция 2',
-    slides: '',
+    slides: 'https://docs.google.com/presentation/d/1d3PFhrsmVajiNwFA3OUtbwwlhrk6E9PNzFK-UHsGYig/',
     demos: [
       {
         id: 'lists',

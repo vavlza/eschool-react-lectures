@@ -23,23 +23,27 @@ npm run dev
 ## Лекция 1
 
 - Тема: Frontend-разработка на React
+- Слайды: https://docs.google.com/presentation/d/1i5Hr_d6Fr8G7x9cqogbPLd3hLk6WkFfsJl1oko7-bas/
 - Демо: `./src/lecture-1/`
 
 ## Лекция 2
 
 - Тема: Списки. Базовые хуки: useState, useEffect, useRef
+- Слайды: https://docs.google.com/presentation/d/1d3PFhrsmVajiNwFA3OUtbwwlhrk6E9PNzFK-UHsGYig/
 - Демо: `./src/lecture-2/`
 
 ## Линтер
 
 Часть демо показывает код, который так писать нельзя. ESLint на него ругается, и эти замечания оставлены намеренно: так и задумано. Из-за них `npm run lint` завершается с ошибкой.
 
-| демо                                                                   | На что ругается линтер                                                          |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Purity.jsx`, `Keys.jsx`                                               | нечистые компоненты: `react-hooks/purity`, `react-hooks/globals`                |
-| `RuleNoMutation.jsx`                                                   | изменение пропсов и стейта напрямую: `react-hooks/immutability`                 |
-| `RuleNoNestedComponent.jsx`                                            | компонент, объявленный внутри компонента: `react-hooks/static-components`       |
-| `HooksRules.jsx`                                                       | условный вызов хука: `react-hooks/rules-of-hooks`                               |
-| `EffectSetState.jsx`, `EffectDerivedValues.jsx`, `EffectSyncProps.jsx` | `setState` внутри эффекта: `react-hooks/set-state-in-effect`                    |
-| `EffectReactiveDeps.jsx`                                               | зависимости, которые меняются при каждом рендере: `react-hooks/exhaustive-deps` |
-| `RefPrevValue.jsx`, `RefVsState.jsx`, `StateStableValue.jsx`           | чтение `ref.current` во время рендера: `react-hooks/refs`                       |
+| демо                        | На что ругается линтер                                                                                                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Purity.jsx`, `Keys.jsx`    | нечистые компоненты: `react-hooks/purity`, `react-hooks/globals`                                                                                                                  |
+| `RuleNoMutation.jsx`        | изменение пропсов и стейта напрямую: `react-hooks/immutability`                                                                                                                   |
+| `RuleNoNestedComponent.jsx` | компонент, объявленный внутри компонента: `react-hooks/static-components`                                                                                                         |
+| `HooksRules.jsx`            | условный вызов хука: `react-hooks/rules-of-hooks`                                                                                                                                 |
+| `EffectSetState.jsx`        | `setState` внутри эффекта: `react-hooks/set-state-in-effect`                                                                                                                      |
+| `EffectReactiveDeps.jsx`    | зависимости, которые меняются при каждом рендере: `react-hooks/exhaustive-deps`                                                                                                   |
+| `MemoValue.jsx`             | пропущенная зависимость `b` в `useMemo`: `react-hooks/exhaustive-deps`                                                                                                            |
+| `RefStatePrev.jsx`          | чтение `ref.current` во время рендера: `react-hooks/refs`                                                                                                                         |
+| `MemoReferences.jsx`        | нестабильные зависимости `useMemo` и чтение `ref.current` во время рендера: `react-hooks/exhaustive-deps`, `react-hooks/refs`; неиспользуемая переменная `tick`: `no-unused-vars` |
