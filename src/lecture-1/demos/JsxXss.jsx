@@ -20,7 +20,6 @@ const JsxXss = () => {
             Вставить опасный пейлоад
           </button>
         </div>
-        {/* Значение в фигурных скобках экранируется и выводится как текст */}
         <p className="break-words">{text}</p>
       </div>
       <div className="card flex flex-col gap-3">
@@ -35,7 +34,6 @@ const JsxXss = () => {
             Вставить опасный пейлоад
           </button>
         </div>
-        {/* А здесь экранирование отключено сознательно */}
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </div>

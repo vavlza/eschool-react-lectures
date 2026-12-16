@@ -24,7 +24,6 @@ const BadCounter = () => {
 
 const RuleNoMutation = () => {
   const [writeToProps, setWriteToProps] = useState(false);
-  const [ticks, setTicks] = useState(0);
 
   return (
     <div className="grid grid-cols-2 gap-4">
@@ -47,13 +46,6 @@ const RuleNoMutation = () => {
       <div className="card flex flex-col gap-3">
         <p className="muted">Стейт меняют напрямую, без сеттера</p>
         <BadCounter />
-        <button
-          type="button"
-          className="btn-secondary self-start"
-          onClick={() => setTicks(ticks + 1)}
-        >
-          Перерисовать родителя: {ticks}
-        </button>
       </div>
     </div>
   );

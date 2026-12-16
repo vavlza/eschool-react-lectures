@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import FlashingCard from '../../ui/FlashingCard';
 
 let cups = 0;
 
@@ -15,7 +16,6 @@ const ImpureCup = ({ guest }) => {
 // 💀 Результат зависит не от пропсов, а от момента, когда выполнился рендер
 const ImpureRandom = () => <p>Случайное число: {Math.random()}</p>;
 
-// Чистый компонент: одинаковые пропсы всегда дают одинаковый результат
 const Cup = ({ guest, number }) => (
   <li>
     Чай для {guest}, чашка №{number}
@@ -32,7 +32,7 @@ const Purity = () => {
       </button>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="card flex flex-col gap-2">
+        <FlashingCard className="card flex flex-col gap-2">
           <p className="muted">Нечистые компоненты</p>
           <ul className="list-disc pl-5 text-sm">
             <ImpureCup guest="Аня" />
@@ -40,16 +40,16 @@ const Purity = () => {
             <ImpureCup guest="Вика" />
           </ul>
           <ImpureRandom />
-        </div>
+        </FlashingCard>
 
-        <div className="card flex flex-col gap-2">
+        <FlashingCard className="card flex flex-col gap-2">
           <p className="muted">Чистые компоненты</p>
           <ul className="list-disc pl-5 text-sm">
             <Cup guest="Аня" number={1} />
             <Cup guest="Борис" number={2} />
             <Cup guest="Вика" number={3} />
           </ul>
-        </div>
+        </FlashingCard>
       </div>
     </div>
   );

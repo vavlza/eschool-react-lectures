@@ -29,8 +29,6 @@ const List = ({ filter, onReset }) => {
   );
 };
 
-// Filter и List — соседи, напрямую друг с другом они не общаются.
-// Общий стейт выносим в ближайшего общего родителя и передаём вниз
 const LiftingStateUp = () => {
   const [filter, setFilter] = useState('');
 

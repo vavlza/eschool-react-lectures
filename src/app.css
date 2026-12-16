@@ -23,6 +23,21 @@
   --color-slate-900: #0f172a;
 }
 
+/* Подсветка отрендерившихся компонентов (FlashingCard). Сброс класса и reflow
+   перезапускают анимацию, поэтому карточка вспыхивает при каждом рендере */
+@keyframes flash-highlight {
+  0% {
+    background-color: rgb(187, 150, 231);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.flash-highlight {
+  animation: flash-highlight 1s ease-in-out;
+}
+
 /* Классы для демо, где важны «голые» теги: чтобы не засорять код длинными утилитами */
 @layer components {
   .btn {
