@@ -2,6 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import Card from '../../ui/Card.jsx';
 import Row from '../../ui/Row.jsx';
+import Stack from '../../ui/Stack.jsx';
+import Text from '../../ui/Text.jsx';
+
+// Часть 1: ref меняется мимо рендера, state вызывает рендер
+
+const RefVsState = () => {
+  const ref = useRef(0);
+  const [count, setCount] = useState(0);
+
+  return (
+    <Card>
+      <Stack>
+        <Row wrap>
+          <Button
+            onClick={() => {
+              ref.current += 1;
+            }}
+          >
+            ref.current += 1
+          </Button>
+          <Button onClick={() => setCount(count + 1)}>setCount(count + 1)</Button>
+        </Row>
+        {/* Линтер ругается: ref.current читают во время рендера. Но иначе новое значение не показать */}
+        <Text>
+          ref.current: <b>{ref.current}</b>
+        </Text>
+        <Text>
+          count: <b>{count}</b>
+        </Text>
+      </Stack>
+    </Card>
+  );
+};
+
+// Часть 2: одно и то же прошлое значение через ref и через state
 
 const trend = (count, prev) =>
   prev === null || prev === count ? null : count > prev ? 'растёт' : 'снижается';
@@ -66,4 +101,19 @@ const RefPrevValue = () => (
   </Card>
 );
 
-export default RefPrevValue;
+const RefStatePrev = () => (
+  <div className="flex flex-col gap-8">
+    <section className="flex flex-col gap-4">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">ref и state</h2>
+      <RefVsState />
+    </section>
+    <section className="flex flex-col gap-4">
+      <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
+        Предыдущее значение
+      </h2>
+      <RefPrevValue />
+    </section>
+  </div>
+);
+
+export default RefStatePrev;

@@ -3,6 +3,7 @@ import Button from '../../ui/Button.jsx';
 import Card from '../../ui/Card.jsx';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
+import FlashingCard from '../../ui/FlashingCard.jsx';
 
 const PRODUCTS = [
   { id: 'p1', name: 'Ноутбук', price: 85000 },
@@ -64,46 +65,54 @@ const IdVsIndex = () => {
   );
 };
 
-const RandomKey = () => {
-  // Данные не меняются, меняется только сам факт рендера родителя
+const IdKeyCard = () => {
   const [tick, setTick] = useState(0);
 
   return (
-    <Stack>
-      <Button className="self-start" onClick={() => setTick(tick + 1)}>
+    <FlashingCard code title="key={product.id}">
+      <Button className="mb-2 self-start" size="sm" onClick={() => setTick(tick + 1)}>
         Перерисовать родителя: {tick}
       </Button>
-
-      <div className="grid grid-cols-2 gap-4">
-        <Card code title="key={product.id}">
-          <Stack gap="gap-2">
-            {PRODUCTS.map((product) => (
-              <ProductRow key={product.id} name={product.name} price={product.price} />
-            ))}
-          </Stack>
-        </Card>
-
-        <Card code title="key={Math.random()}">
-          <Stack gap="gap-2">
-            {/* 💀 Новый key при каждом рендере: для React это другие элементы, он пересоздаёт их вместе со стейтом */}
-            {PRODUCTS.map((product) => (
-              <ProductRow key={Math.random()} name={product.name} price={product.price} />
-            ))}
-          </Stack>
-        </Card>
-      </div>
-    </Stack>
+      <Stack gap="gap-2">
+        {PRODUCTS.map((product) => (
+          <ProductRow key={product.id} name={product.name} price={product.price} />
+        ))}
+      </Stack>
+    </FlashingCard>
   );
 };
 
-// У «Клавиатуры» и «Мыши» одинаковый id
+const RandomKeyCard = () => {
+  const [tick, setTick] = useState(0);
+
+  return (
+    <FlashingCard code title="key={Math.random()}">
+      <Button className="mb-2 self-start" size="sm" onClick={() => setTick(tick + 1)}>
+        Перерисовать родителя: {tick}
+      </Button>
+      <Stack gap="gap-2">
+        {/* 💀 Новый key при каждом рендере: для React это другие элементы, он пересоздаёт их вместе со стейтом */}
+        {PRODUCTS.map((product) => (
+          <ProductRow key={Math.random()} name={product.name} price={product.price} />
+        ))}
+      </Stack>
+    </FlashingCard>
+  );
+};
+
+const RandomKey = () => (
+  <div className="grid grid-cols-2 gap-4">
+    <IdKeyCard />
+    <RandomKeyCard />
+  </div>
+);
+
 const DUPLICATE_PRODUCTS = [
   { id: 'p1', name: 'Ноутбук', price: 85000 },
   { id: 'p2', name: 'Клавиатура', price: 5000 },
   { id: 'p2', name: 'Мышь', price: 3000 },
 ];
 
-// Исправленный список: меняется только key мыши, остальные остаются на своих местах
 const UNIQUE_PRODUCTS = DUPLICATE_PRODUCTS.map((product, index) =>
   index === 2 ? { ...product, id: 'p3' } : product
 );
