@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { createContext, memo, useCallback, useContext, useMemo, useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import Card from '../../ui/Card.jsx';
 import FlashingCard from '../../ui/FlashingCard.jsx';
@@ -91,51 +91,139 @@ const BadComparator = () => {
   );
 };
 
-const InlineOwner = () => {
-  const [count, setCount] = useState(0);
+// Часть 3: memo и useContext
+
+const ThemeContext = createContext('light');
+
+const ThemePropLeaf = ({ theme }) => (
+  <FlashingCard code title="Leaf (проп theme)">
+    <Text>тема: {theme}</Text>
+  </FlashingCard>
+);
+
+const ThemePropLevel2 = memo(({ theme }) => (
+  <FlashingCard code title="memo Level 2">
+    <ThemePropLeaf theme={theme} />
+  </FlashingCard>
+));
+
+const ThemePropLevel1 = memo(({ theme }) => (
+  <FlashingCard code title="memo Level 1">
+    <ThemePropLevel2 theme={theme} />
+  </FlashingCard>
+));
+
+const ThemeContextLeaf = memo(() => {
+  const theme = useContext(ThemeContext);
 
   return (
-    <FlashingCard title="Потомок внутри рендера родителя">
+    <FlashingCard code title="memo Leaf (useContext)">
+      <Text>тема: {theme}</Text>
+    </FlashingCard>
+  );
+});
+
+const ThemeContextLevel2 = memo(() => (
+  <FlashingCard code title="memo Level 2">
+    <ThemeContextLeaf />
+  </FlashingCard>
+));
+
+const ThemeContextLevel1 = memo(() => (
+  <FlashingCard code title="memo Level 1">
+    <ThemeContextLevel2 />
+  </FlashingCard>
+));
+
+const PropDrillingBreaksMemo = () => {
+  const [theme, setTheme] = useState('light');
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Row wrap>
+        <Button size="sm" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+          Тема: {theme} → {theme === 'light' ? 'dark' : 'light'}
+        </Button>
+      </Row>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+            Prop drilling ломает memo
+          </p>
+          <ThemePropLevel1 theme={theme} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+            useContext не ломает memo промежуточных уровней
+          </p>
+          <ThemeContext value={theme}>
+            <ThemeContextLevel1 />
+          </ThemeContext>
+        </div>
+      </div>
+      <Text>
+        Слева theme идёт через пропсы: у memo-уровней меняется пропс, поэтому они перерисовываются
+        вместе с Leaf. Справа промежуточные memo-компоненты о теме не знают и пропускают рендер, а
+        перерисовывается только memo-Leaf, который читает контекст. memo не отменяет подписку на
+        useContext.
+      </Text>
+    </div>
+  );
+};
+
+const SettingsContext = createContext({ theme: 'light' });
+
+const SettingsConsumer = memo(() => {
+  const { theme } = useContext(SettingsContext);
+
+  return (
+    <FlashingCard code title="memo-потребитель">
+      <Text>theme: {theme}</Text>
+    </FlashingCard>
+  );
+});
+
+const SettingsMiddle = memo(() => (
+  <FlashingCard code title="memo-промежуточный">
+    <SettingsConsumer />
+  </FlashingCard>
+));
+
+const ContextValueColumn = ({ title, memoize }) => {
+  const [count, setCount] = useState(0);
+  const [theme] = useState('light');
+
+  const stableValue = useMemo(() => ({ theme }), [theme]);
+  const unstableValue = { theme };
+
+  return (
+    <Card title={title}>
       <Stack>
         <Row wrap>
           <Button size="sm" onClick={() => setCount(count + 1)}>
             Count: {count}
           </Button>
         </Row>
-        <Child title="Потомок без memo" text="Перерисовывается вместе с родителем" />
+        <SettingsContext value={memoize ? stableValue : unstableValue}>
+          <SettingsMiddle />
+        </SettingsContext>
       </Stack>
-    </FlashingCard>
+    </Card>
   );
 };
 
-// Элемент children создан выше. Когда меняется стейт внутри ChildrenOwner,
-// ссылка на children остаётся прежней, и React пропускает рендер потомка
-const ChildrenOwner = ({ children }) => {
-  const [count, setCount] = useState(0);
-
-  return (
-    <FlashingCard title="children пришли сверху">
-      <Stack>
-        <Row wrap>
-          <Button size="sm" onClick={() => setCount(count + 1)}>
-            Count: {count}
-          </Button>
-        </Row>
-        {children}
-      </Stack>
-    </FlashingCard>
-  );
-};
-
-const ChildrenAsProps = () => (
-  <div className="grid grid-cols-2 gap-4">
-    <InlineOwner />
-    <ChildrenOwner>
-      <Child
-        title="Потомок без memo через children"
-        text="Ссылка на элемент не меняется — рендер пропущен"
-      />
-    </ChildrenOwner>
+const UnstableContextValue = () => (
+  <div className="flex flex-col gap-4">
+    <div className="grid grid-cols-2 gap-4">
+      <ContextValueColumn title="value — новый объект каждый рендер" />
+      <ContextValueColumn title="value — useMemo" memoize />
+    </div>
+    <Text>
+      Count не связан с темой, но слева value — новый объект на каждый рендер, поэтому контекст
+      обновляет memo-потребителя. Справа useMemo возвращает ту же ссылку, пока theme не изменился, и
+      потребитель перерисовку пропускает. Неаккуратное значение Provider ломает оптимизацию даже за
+      memo-обёртками.
+    </Text>
   </div>
 );
 
@@ -153,9 +241,15 @@ const ReactMemo = () => (
     </section>
     <section className="flex flex-col gap-4">
       <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
-        Альтернатива memo: children как пропс
+        memo + useContext: prop drilling ломает memo, а контекст — нет
       </h2>
-      <ChildrenAsProps />
+      <PropDrillingBreaksMemo />
+    </section>
+    <section className="flex flex-col gap-4">
+      <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
+        memo + useContext: нестабильное value ломает оптимизацию
+      </h2>
+      <UnstableContextValue />
     </section>
   </div>
 );
