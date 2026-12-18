@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
+import FlashingCard from '../../ui/FlashingCard.jsx';
+import Card from '../../ui/Card';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
@@ -10,45 +11,41 @@ import Text from '../../ui/Text.jsx';
 const ThemeContext = createContext('light');
 
 const PropLeaf = ({ theme }) => (
-  <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
-    <p className="mb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase">Leaf</p>
+  <FlashingCard code title="Leaf (prop theme)">
     <Text>
       тема: <b>{theme}</b>
     </Text>
-  </div>
+  </FlashingCard>
 );
 
 const PropMiddle2 = ({ theme }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 p-3">
-    <Text className="mb-2">Level 2 · принимает и пробрасывает theme</Text>
+  <FlashingCard code title="Level 2 · принимает и пробрасывает theme">
     <PropLeaf theme={theme} />
-  </div>
+  </FlashingCard>
 );
 
 const PropMiddle1 = ({ theme }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 p-3">
-    <Text className="mb-2">Level 1 · принимает и пробрасывает theme</Text>
+  <FlashingCard code title="Level 1 · принимает и пробрасывает theme">
     <PropMiddle2 theme={theme} />
-  </div>
+  </FlashingCard>
 );
 
 const PropTree = ({ theme }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 p-3">
-    <Text className="mb-2">Root · принимает и пробрасывает theme</Text>
+  <FlashingCard code title="Root · принимает и пробрасывает theme">
     <PropMiddle1 theme={theme} />
-  </div>
+  </FlashingCard>
 );
 
 const ContextLeaf = () => {
   const theme = useContext(ThemeContext);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+    <FlashingCard>
       <p className="mb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase">Leaf</p>
       <Text>
         тема: <b>{theme}</b>
       </Text>
-    </div>
+    </FlashingCard>
   );
 };
 
@@ -72,6 +69,108 @@ const ContextTree = () => (
     <ContextMiddle1 />
   </div>
 );
+
+const AppearanceContext = createContext({ name: 'Анна', role: 'дизайнер' });
+
+const PropAppearanceLeaf = ({ appearance }) => (
+  <FlashingCard code title="Leaf (prop user)">
+    <Text>
+      имя: <b>{appearance.name}</b>
+    </Text>
+    <Text>
+      роль: <b>{appearance.role}</b>
+    </Text>
+  </FlashingCard>
+);
+
+const PropAppearanceMiddle2 = ({ appearance }) => (
+  <FlashingCard code title="Level 2 · передаёт user">
+    <PropAppearanceLeaf appearance={appearance} />
+  </FlashingCard>
+);
+
+const PropAppearanceMiddle1 = ({ appearance }) => (
+  <FlashingCard code title="Level 1 · передаёт user">
+    <PropAppearanceMiddle2 appearance={appearance} />
+  </FlashingCard>
+);
+
+const PropAppearanceTree = ({ appearance }) => (
+  <FlashingCard code title="Root · передаёт user">
+    <PropAppearanceMiddle1 appearance={appearance} />
+  </FlashingCard>
+);
+
+const ContextAppearanceLeaf = () => {
+  const appearance = useContext(AppearanceContext);
+
+  return (
+    <FlashingCard code title="Leaf (useContext)">
+      <Text>
+        имя: <b>{appearance.name}</b>
+      </Text>
+      <Text>
+        роль: <b>{appearance.role}</b>
+      </Text>
+    </FlashingCard>
+  );
+};
+
+const ContextAppearanceMiddle2 = () => (
+  <FlashingCard code title="Level 2 · не знает user">
+    <ContextAppearanceLeaf />
+  </FlashingCard>
+);
+
+const ContextAppearanceMiddle1 = () => (
+  <FlashingCard code title="Level 1 · не знает user">
+    <ContextAppearanceMiddle2 />
+  </FlashingCard>
+);
+
+const ContextAppearanceTree = () => (
+  <FlashingCard code title="Root · не знает user">
+    <ContextAppearanceMiddle1 />
+  </FlashingCard>
+);
+
+const ObjectAppearanceExample = () => {
+  const [user, setUser] = useState({ name: 'Анна', role: 'дизайнер' });
+
+  const toggleUser = () => {
+    setUser((value) =>
+      value.name === 'Анна'
+        ? { name: 'Иван', role: 'разработчик' }
+        : { name: 'Анна', role: 'дизайнер' }
+    );
+  };
+
+  return (
+    <Stack>
+      <Row wrap>
+        <Button size="sm" onClick={toggleUser}>
+          Сменить пользователя: {user.name}
+        </Button>
+      </Row>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+            Prop drilling: объект user через каждый уровень
+          </p>
+          <PropAppearanceTree appearance={user} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+            useContext: Leaf читает объект user
+          </p>
+          <AppearanceContext value={user}>
+            <ContextAppearanceTree />
+          </AppearanceContext>
+        </div>
+      </div>
+    </Stack>
+  );
+};
 
 const PropDrillingVsContext = () => {
   const [theme, setTheme] = useState('light');
@@ -101,11 +200,11 @@ const PropDrillingVsContext = () => {
           </div>
         </div>
         <Text>
-          Слева каждый промежуточный компонент обязан принять theme и передать её дальше, даже если
-          сам её не показывает. Справа промежуточные уровни о теме не знают: её читает только Leaf
-          через useContext. Без memo при смене темы рендерятся оба поддерева — оптимизацию через
-          memo и useContext разберём в демо React.memo.
+          Промежуточные компоненты слева принимают theme и передают её дальше, хотя сами не
+          используют. Справа тему читает только Leaf через useContext. Без memo смена темы рендерит
+          оба поддерева; оптимизацию разберём в демо React.memo.
         </Text>
+        <ObjectAppearanceExample />
       </Stack>
     </Card>
   );
@@ -146,9 +245,10 @@ const DefaultAndProvider = () => {
           </LocaleContext>
         </div>
         <Text>
-          createContext('ru') задаёт значение по умолчанию: компонент вне Provider получает 'ru'.
-          Внутри Provider значение переопределяется. В React 19 Provider можно записать как
-          &lt;LocaleContext value=...&gt;; Context.Provider ещё работает, но считается почти легаси.
+          createContext('ru') задаёт значение по умолчанию: компонент вне Provider получает 'ru',
+          внутри Provider получает заданное значение. В React 19 Provider можно записать как
+          &lt;LocaleContext value=...&gt;. Вариант Context.Provider тоже работает, но считается
+          устаревающим.
         </Text>
       </Stack>
     </Card>

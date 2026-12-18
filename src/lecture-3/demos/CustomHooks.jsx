@@ -5,7 +5,7 @@ import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
 
-// Кастомный хук — обычная функция, которая использует хуки React и начинается с use
+// Кастомный хук: функция с хуками React, её имя начинается с use
 const useCounter = (initial = 0, step = 1) => {
   const [count, setCount] = useState(initial);
 
@@ -57,8 +57,8 @@ const TwoHooks = () => {
           <CounterControls title="useCounter(100)" counter={second} />
         </div>
         <Text>
-          Счётчики независимы: у каждого вызова useCounter свой useState. При изменении любого из
-          них рендерится весь компонент — хук «инлайнится» в его код.
+          У каждого вызова useCounter свой useState. При изменении счётчика рендерится весь
+          компонент: хук не создаёт отдельный компонент.
         </Text>
       </Stack>
     </FlashingCard>
@@ -123,8 +123,8 @@ const InlineCounter = () => {
           </Button>
         </Row>
         <Text>
-          Хук не создаёт отдельный компонент: его тело выполняется здесь же, в рендере
-          InlineCounter, а его useEffect живёт в жизненном цикле InlineCounter.
+          Тело хука выполняется при рендере InlineCounter, а useEffect входит в жизненный цикл этого
+          компонента.
         </Text>
       </Stack>
     </FlashingCard>
@@ -193,9 +193,9 @@ const HookMemo = () => (
       <HookMemoCard title="Хук возвращает useMemo-объект" memoize />
     </div>
     <Text>
-      В обеих колонках клик по count рендерит компонент: useMemo в хуке не предотвращает рендер. Он
-      лишь сохраняет ссылку на settings: слева объект новый каждый рендер, поэтому memo-потомок тоже
-      перерисовывается, справа ссылка стабильна — и потомок пропускает рендер.
+      В обеих колонках изменение count рендерит компонент. useMemo сохраняет ссылку на settings, но
+      не отменяет рендер: слева новый объект обновляет memo-потомок, справа стабильная ссылка
+      позволяет пропустить его рендер.
     </Text>
   </div>
 );

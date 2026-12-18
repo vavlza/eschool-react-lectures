@@ -69,8 +69,8 @@ const Lifecycle = () => (
     <LifecycleMount />
     <Text>
       useEffect и useLayoutEffect выполняют один и тот же код в разные моменты. useLayoutEffect
-      синхронно работает после мутации DOM, но до отрисовки браузером; useEffect — уже после
-      отрисовки.
+      синхронно работает после мутации DOM, но до отрисовки браузером. useEffect выполняется уже
+      после отрисовки.
     </Text>
   </div>
 );

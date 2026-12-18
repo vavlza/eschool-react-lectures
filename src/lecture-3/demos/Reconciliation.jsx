@@ -19,7 +19,7 @@ const InputField = () => {
           onChange={(event) => setValue(event.target.value)}
           placeholder="Введите текст"
         />
-        <Text>value: {value || '—'}</Text>
+        <Text>value: {value || 'пусто'}</Text>
       </Stack>
     </FlashingCard>
   );
@@ -39,7 +39,7 @@ const TextAreaField = () => {
           placeholder="Введите текст"
           rows={2}
         />
-        <Text>value: {value || '—'}</Text>
+        <Text>value: {value || 'пусто'}</Text>
       </Stack>
     </FlashingCard>
   );
@@ -57,7 +57,7 @@ const SameTypeCard = () => {
           </Button>
         </Row>
         <InputField />
-        <Text>type и key не менялись — React переиспользовал узел, и текст в поле остался.</Text>
+        <Text>type и key не менялись, поэтому React переиспользовал узел и сохранил текст.</Text>
       </Stack>
     </Card>
   );
@@ -75,9 +75,7 @@ const TypeChangeCard = () => {
           </Button>
         </Row>
         {multiline ? <TextAreaField key="field" /> : <InputField key="field" />}
-        <Text>
-          key одинаковый, но type другой — старое поддерево уничтожается, текст пропадает.
-        </Text>
+        <Text>key одинаковый, но type другой. React пересоздаёт поддерево, и текст пропадает.</Text>
       </Stack>
     </Card>
   );
@@ -119,7 +117,8 @@ const KeyChangeCard = () => {
         </Row>
         <KeyedCounter key={keyId} id={keyId} />
         <Text>
-          Перерисовка родителя стейт сохраняет, а смена key пересоздаёт узел вместе со стейтом.
+          Перерисовка родителя сохраняет состояние. При смене key узел пересоздаётся вместе с
+          состоянием.
         </Text>
       </Stack>
     </Card>

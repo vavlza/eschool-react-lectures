@@ -35,7 +35,7 @@ npm run dev
 
 ## Лекция 3
 
-- Тема: Fiber, Lifecycle, useLayoutEffect. Кастомные хуки, useContext. React.memo & React Compiler
+- Тема: Fiber, жизненный цикл, useLayoutEffect, кастомные хуки, useContext, React.memo и React Compiler
 - Слайды: https://docs.google.com/presentation/d/1y1PdAQWRK0-lGcJNX52wqnXOfPoTNJA24DrgNID8pBk/
 - Демо: `./src/lecture-3/`
 

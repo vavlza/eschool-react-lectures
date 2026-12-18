@@ -12,7 +12,7 @@ const Child = ({ title, text }) => (
   </FlashingCard>
 );
 
-// Часть 1: children — обычный проп
+// Часть 1: children как обычный проп
 
 const Wrapper = ({ children }) => (
   <div className="rounded-lg border border-dashed border-slate-300 p-3">{children}</div>
@@ -38,7 +38,7 @@ const ElementObject = () => {
   console.log('React-элемент:', element);
 
   return (
-    <Card title="Элемент — это объект, а не рендер">
+    <Card title="Элемент: объект, а не рендер">
       <Stack>
         <Row wrap>
           <Button size="sm" onClick={() => setShow(!show)}>
@@ -49,10 +49,10 @@ const ElementObject = () => {
           element
         ) : (
           <Text>
-            Элемент создан в переменной, но не возвращён из рендера — компонент Child не рендерится.
+            Элемент создан в переменной, но не возвращён из рендера, поэтому Child не рендерится.
           </Text>
         )}
-        <Text>Откройте консоль: element — обычный объект с полями type, key и props.</Text>
+        <Text>В консоли element показан как объект с полями type, key и props.</Text>
       </Stack>
     </Card>
   );
@@ -102,7 +102,7 @@ const BasicChildrenPattern = () => (
     <ChildrenOwner>
       <Child
         title="Потомок без memo через children"
-        text="Ссылка на элемент не меняется — рендер пропущен"
+        text="Ссылка на элемент стабильна, поэтому рендер пропущен"
       />
     </ChildrenOwner>
   </div>
@@ -152,8 +152,8 @@ const DeepNesting = () => (
       <NestedElements />
     </div>
     <Text>
-      Уровни вложены друг в друга, но клик по счётчику уровня 0 рендерит только его: элементы
-      уровней 1 и 2 созданы выше, в NestedJsx или в переменных, и их ссылки не поменялись.
+      Уровни вложены друг в друга. Клик по счётчику уровня 0 рендерит только его: элементы уровней 1
+      и 2 созданы выше и сохраняют те же ссылки.
     </Text>
   </Stack>
 );
@@ -177,9 +177,9 @@ const StateAbove = () => {
           </CounterCard>
         </CounterCard>
         <Text>
-          Здесь стейт живёт в компоненте, который сам создаёт JSX дерева. Каждое изменение стейта
-          пересоздаёт элементы всех уровней, поэтому вспыхивают все три карточки. Паттерн children
-          работает, когда стейт остаётся в компоненте, принимающем children сверху.
+          Здесь состояние хранится в компоненте, который сам создаёт дерево. При каждом обновлении
+          он пересоздаёт все элементы, поэтому вспыхивают три карточки. Паттерн children помогает,
+          когда состояние остаётся у компонента, получающего children сверху.
         </Text>
       </Stack>
     </Card>
@@ -223,10 +223,7 @@ const MemoElementDemo = () => {
   const [count, setCount] = useState(0);
   const child = useMemo(
     () => (
-      <Child
-        title="Элемент из useMemo"
-        text="Ссылка на элемент стабильна — потомок не рендерится"
-      />
+      <Child title="Элемент из useMemo" text="Ссылка на элемент стабильна, потомок не рендерится" />
     ),
     []
   );
@@ -252,9 +249,8 @@ const RenderFunctionVsMemoElement = () => (
       <MemoElementDemo />
     </div>
     <Text>
-      Слева высокопорядковый render-паттерн: даже стабильная функция из useCallback вызывается на
-      каждом рендере и возвращает новый элемент, поэтому потомок вспыхивает. Справа элемент
-      мемоизирован сам по себе через useMemo — ссылка та же, и рендер потомка пропускается.
+      Слева useCallback сохраняет render-функцию, но каждый её вызов создаёт новый элемент, поэтому
+      потомок вспыхивает. Справа useMemo сохраняет сам элемент, и потомок пропускает рендер.
     </Text>
   </Stack>
 );
@@ -278,7 +274,7 @@ const MemoOnWrapper = () => {
       <MovingMemo>
         <Child
           title="Потомок внутри memo-обёртки"
-          text="memo обёртки не спасает: children — новый элемент каждый рендер"
+          text="memo-обёртка не спасает: при каждом рендере создаётся новый children"
         />
       </MovingMemo>
     </Stack>
@@ -322,9 +318,9 @@ const MemoAndChildren = () => (
       </Card>
     </div>
     <Text>
-      Слева нажимайте Count: обёртка получает новый children-элемент, поэтому memo не срабатывает ни
-      на ней, ни на потомке. Справа обёртка перерисовывается, но memo-потомок получает те же пропсы
-      и рендер пропускает. Мемоизировать нужно тот компонент, пропсы которого неизменны.
+      Слева новый children не даёт memo пропустить рендер обёртки и потомка. Справа обёртка
+      рендерится, но memo-потомок получает прежние пропсы и пропускает рендер. Мемоизируйте
+      компонент с неизменными пропсами.
     </Text>
   </Stack>
 );
@@ -333,7 +329,7 @@ const ChildrenAsProps = () => (
   <div className="flex flex-col gap-8">
     <section className="flex flex-col gap-4">
       <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
-        children — это обычный проп
+        children: это обычный проп
       </h2>
       <ChildrenIsProp />
       <ElementObject />

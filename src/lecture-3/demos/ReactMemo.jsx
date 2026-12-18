@@ -39,7 +39,7 @@ const MemoProps = () => {
         </Row>
         <div className="grid grid-cols-2 gap-3">
           <Child title="Без memo" text="Перерисовывается всегда" />
-          <MemoChild title="memo, без пропсов" text="Пропсы не менялись — рендер пропущен" />
+          <MemoChild title="memo, без пропсов" text="Пропсы не менялись, рендер пропущен" />
           <MemoChild title="memo, примитив" text={`count = ${count}`} />
           <MemoChild
             title="memo, нестабильный объект"
@@ -59,9 +59,9 @@ const MemoProps = () => {
           <MemoChild title="memo, useCallback" text="Стабильный колбэк" onClick={stableCallback} />
         </div>
         <Text>
-          memo сравнивает пропсы поверхностно через Object.is. Примитив count меняется — потомок
-          рендерится. Новый объект или функция из рендера — тоже «изменилось», хотя содержимое то
-          же. useMemo и useCallback возвращают стабильные ссылки, и потомок перерисовку пропускает.
+          memo сравнивает пропсы поверхностно через Object.is. При изменении count потомок
+          рендерится. Новые объекты и функции тоже считаются изменившимися, даже если их содержимое
+          прежнее. useMemo и useCallback сохраняют ссылки, поэтому потомок пропускает рендер.
         </Text>
       </Stack>
     </FlashingCard>
@@ -215,14 +215,13 @@ const ContextValueColumn = ({ title, memoize }) => {
 const UnstableContextValue = () => (
   <div className="flex flex-col gap-4">
     <div className="grid grid-cols-2 gap-4">
-      <ContextValueColumn title="value — новый объект каждый рендер" />
-      <ContextValueColumn title="value — useMemo" memoize />
+      <ContextValueColumn title="value: новый объект при каждом рендере" />
+      <ContextValueColumn title="value: объект из useMemo" memoize />
     </div>
     <Text>
-      Count не связан с темой, но слева value — новый объект на каждый рендер, поэтому контекст
-      обновляет memo-потребителя. Справа useMemo возвращает ту же ссылку, пока theme не изменился, и
-      потребитель перерисовку пропускает. Неаккуратное значение Provider ломает оптимизацию даже за
-      memo-обёртками.
+      Count не связан с темой. Слева новый объект value при каждом рендере обновляет
+      memo-потребителя. Справа useMemo сохраняет ссылку, поэтому потребитель пропускает рендер.
+      Нестабильное значение Provider нарушает оптимизацию даже за memo-обёртками.
     </Text>
   </div>
 );
@@ -241,7 +240,7 @@ const ReactMemo = () => (
     </section>
     <section className="flex flex-col gap-4">
       <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
-        memo + useContext: prop drilling ломает memo, а контекст — нет
+        memo + useContext: prop drilling ломает memo, контекст сохраняет его
       </h2>
       <PropDrillingBreaksMemo />
     </section>
