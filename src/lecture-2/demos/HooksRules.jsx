@@ -11,11 +11,11 @@ const Counter = () => {
   }
 
   // 💀 Этот хук должен вызываться при каждом рендере, но после «Скрыть» до него дело не доходит
-  const [count, setCount] = useState(0);
+  let [count, setCount] = useState(0);
 
   return (
     <Row>
-      <Button onClick={() => setCount(count + 1)}>Count: {count}</Button>
+      <Button onClick={() => count + 1}>Count: {count}</Button>
       <Button variant="secondary" onClick={() => setVisible(false)}>
         Скрыть счётчик
       </Button>

@@ -32,6 +32,12 @@ npm run dev
 - Слайды: https://docs.google.com/presentation/d/1d3PFhrsmVajiNwFA3OUtbwwlhrk6E9PNzFK-UHsGYig/
 - Демо: `./src/lecture-2/`
 
+## Лекция 3
+
+- Тема: Fiber, Lifecycle, useLayoutEffect. Кастомные хуки, useContext. React.memo & React Compiler
+- Слайды: https://docs.google.com/presentation/d/1y1PdAQWRK0-lGcJNX52wqnXOfPoTNJA24DrgNID8pBk/
+- Демо: `./src/lecture-3/`
+
 ## Линтер
 
 Часть демо показывает код, который так писать нельзя. ESLint на него ругается, и эти замечания оставлены намеренно: так и задумано. Из-за них `npm run lint` завершается с ошибкой.
@@ -43,6 +49,7 @@ npm run dev
 | `RuleNoNestedComponent.jsx` | компонент, объявленный внутри компонента: `react-hooks/static-components`                                                                                                         |
 | `HooksRules.jsx`            | условный вызов хука: `react-hooks/rules-of-hooks`                                                                                                                                 |
 | `EffectSetState.jsx`        | `setState` внутри эффекта: `react-hooks/set-state-in-effect`                                                                                                                      |
+| `LayoutEffect.jsx`          | `setState` внутри `useEffect` и `useLayoutEffect`: `react-hooks/set-state-in-effect` — так демо показывает разницу моментов выполнения эффектов                                   |
 | `EffectReactiveDeps.jsx`    | зависимости, которые меняются при каждом рендере: `react-hooks/exhaustive-deps`                                                                                                   |
 | `MemoValue.jsx`             | пропущенная зависимость `b` в `useMemo`: `react-hooks/exhaustive-deps`                                                                                                            |
 | `RefStatePrev.jsx`          | чтение `ref.current` во время рендера: `react-hooks/refs`                                                                                                                         |

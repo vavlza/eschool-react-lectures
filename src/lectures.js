@@ -139,6 +139,61 @@ const LECTURES = [
       },
     ],
   },
+  {
+    id: 'lecture-3',
+    title: 'Лекция 3',
+    slides: 'https://docs.google.com/presentation/d/1y1PdAQWRK0-lGcJNX52wqnXOfPoTNJA24DrgNID8pBk/',
+    demos: [
+      {
+        id: 'reconciliation',
+        title: 'Согласование: type и key',
+        file: 'lecture-3/demos/Reconciliation.jsx',
+        note: 'Три карточки. Введите текст в поле слева и нажмите «Перерисовать родителя»: тот же type и key — стейт сохраняется. Переключите type на <textarea>: key тот же, но поддерево пересоздаётся, и текст пропадает. В третьей карточке счётчик сохраняется при перерисовке родителя и сбрасывается при смене key.',
+      },
+      {
+        id: 'fiber-traversal',
+        title: 'Fiber: обход дерева и причины рендера',
+        file: 'lecture-3/demos/FiberTraversal.jsx',
+        note: 'Откройте консоль. «Перерисовать корень» запускает рендер сверху вниз: Root → Left → Leaf A → Leaf B → Right → Leaf C, все карточки вспыхивают. Кнопка Count в листе меняет только его стейт: в консоли один лог, вспыхивает один лист.',
+      },
+      {
+        id: 'lifecycle',
+        title: 'Жизненный цикл: render, commit, effects',
+        file: 'lecture-3/demos/Lifecycle.jsx',
+        note: 'Нажимайте «count + 1», «Размонтировать» и «Смонтировать» и смотрите порядок в консоли: render → useLayoutEffect → useEffect, при обновлении перед эффектами выполняются cleanup, при размонтировании — только cleanup.',
+      },
+      {
+        id: 'layout-effect',
+        title: 'useLayoutEffect: до отрисовки',
+        file: 'lecture-3/demos/LayoutEffect.jsx',
+        note: '«Смонтировать заново» перезапускает три блока. Слева useEffect обновляет стейт после отрисовки: блок сначала появляется шириной 200px и анимируется до 100px. В двух других колонках useLayoutEffect (через state и через ref) успевает до отрисовки.',
+      },
+      {
+        id: 'custom-hooks',
+        title: 'Кастомные хуки',
+        file: 'lecture-3/demos/CustomHooks.jsx',
+        note: 'Две части. Два вызова useCounter в одном компоненте дают два независимых стейта, при изменении любого рендерится весь компонент. useLimitedCounter вызывает useCounter и добавляет ограничение — кастомные хуки можно вкладывать друг в друга.',
+      },
+      {
+        id: 'use-context',
+        title: 'useContext: prop drilling и значение контекста',
+        file: 'lecture-3/demos/UseContext.jsx',
+        note: 'Две части. Слева тема идёт через пропсы и при смене темы перерисовываются все уровни; справа промежуточные компоненты в memo, и вспыхивает только Leaf с useContext. Во второй части нажимайте Count: с новым объектом в value потребитель перерисовывается на каждый клик, с useMemo — нет.',
+      },
+      {
+        id: 'react-memo',
+        title: 'React.memo: пропсы и альтернативы',
+        file: 'lecture-3/demos/ReactMemo.jsx',
+        note: 'Три части. Нажимайте «Перерисовать родителя»: memo-потомок без пропсов не вспыхивает, с примитивом, новым объектом или новой функцией — вспыхивает; стабильные ссылки из useMemo и useCallback пропускают рендер. Компаратор () => true оставляет потомка со старым значением. В третьей части потомок через children не перерисовывается, хотя тот же потомок внутри рендера родителя — перерисовывается.',
+      },
+      {
+        id: 'react-compiler',
+        title: 'React Compiler',
+        file: 'lecture-3/demos/ReactCompiler.jsx',
+        note: 'Две колонки. Слева объект и колбэк создаются в рендере, memo-потомок вспыхивает на каждый Count. Справа те же значения стабилизированы через useMemo и useCallback — это эмуляция того, что сделал бы React Compiler; сам компилятор в этой сборке не включён.',
+      },
+    ],
+  },
 ];
 
 // Номер демо — её место в списке
