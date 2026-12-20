@@ -2,7 +2,7 @@
 
 Материалы лекций по React для курса Школы Программирования компании Esoft
 
-Стек: React 19, Vite, Tailwind CSS 4.
+Стек: React 19, Vite, Tailwind CSS 4, React Compiler (в annotation-режиме).
 
 ## Запуск
 
@@ -17,6 +17,7 @@ npm run dev
 - Список демо, их порядок и подпись над каждой демкой задаются в `src/lectures.js`. Номер демо — её место в этом списке. Пути в нём указаны относительно `src/`.
 - Часть демо пишет в консоль браузера через `console.log`, а React пишет туда свои предупреждения: держите открытой вкладку Console в DevTools.
 - Если демо падает с ошибкой, остальное приложение продолжает работать: на месте демо показывается ошибка и кнопка «Перезапустить демку».
+- React Compiler подключён в `annotation`-режиме: оптимизируются только компоненты с директивой `'use memo'`, остальные демо сохраняют исходное поведение. Вариант глобального включения закомментирован в `vite.config.js`.
 
 Остальные команды: `npm run build`, `npm run preview`, `npm run lint`, `npm run format`.
 
@@ -32,6 +33,12 @@ npm run dev
 - Слайды: https://docs.google.com/presentation/d/1d3PFhrsmVajiNwFA3OUtbwwlhrk6E9PNzFK-UHsGYig/
 - Демо: `./src/lecture-2/`
 
+## Лекция 3
+
+- Тема: Fiber, жизненный цикл, useLayoutEffect, кастомные хуки, useContext, React.memo и React Compiler
+- Слайды: https://docs.google.com/presentation/d/1y1PdAQWRK0-lGcJNX52wqnXOfPoTNJA24DrgNID8pBk/
+- Демо: `./src/lecture-3/`
+
 ## Линтер
 
 Часть демо показывает код, который так писать нельзя. ESLint на него ругается, и эти замечания оставлены намеренно: так и задумано. Из-за них `npm run lint` завершается с ошибкой.
@@ -43,6 +50,7 @@ npm run dev
 | `RuleNoNestedComponent.jsx` | компонент, объявленный внутри компонента: `react-hooks/static-components`                                                                                                         |
 | `HooksRules.jsx`            | условный вызов хука: `react-hooks/rules-of-hooks`                                                                                                                                 |
 | `EffectSetState.jsx`        | `setState` внутри эффекта: `react-hooks/set-state-in-effect`                                                                                                                      |
+| `LayoutEffect.jsx`          | `setState` внутри `useEffect` и `useLayoutEffect`: `react-hooks/set-state-in-effect` — так демо показывает разницу моментов выполнения эффектов                                   |
 | `EffectReactiveDeps.jsx`    | зависимости, которые меняются при каждом рендере: `react-hooks/exhaustive-deps`                                                                                                   |
 | `MemoValue.jsx`             | пропущенная зависимость `b` в `useMemo`: `react-hooks/exhaustive-deps`                                                                                                            |
 | `RefStatePrev.jsx`          | чтение `ref.current` во время рендера: `react-hooks/refs`                                                                                                                         |
