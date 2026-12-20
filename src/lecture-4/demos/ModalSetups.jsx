@@ -1,46 +1,27 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import Card from '../../ui/Card.jsx';
+import Modal from '../../ui/Modal.jsx';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
 
-const Modal = ({ title, zIndex = 50, onClose, children }) => {
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    // Пока модалка открыта, страница под ней не прокручивается
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [onClose]);
-
-  return (
-    <div
-      className="fixed inset-0 flex items-center justify-center bg-slate-900/50 p-4"
-      style={{ zIndex }}
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <Stack>
-          <h3 className="text-base font-semibold">{title}</h3>
-          {children}
-        </Stack>
-      </div>
-    </div>
-  );
-};
+// Один и тот же ui/Modal для обоих сетапов и вложенных модалок.
+// Разница только в контейнере: стандартная модалка — потомок карточки в DOM,
+// портальная рендерится в #modal-root в конце body.
+const ModalContent = ({ title, onClose, children }) => (
+  <Modal
+    onClose={onClose}
+    onBackdropClick={onClose}
+    onCardClick={(event) => event.stopPropagation()}
+  >
+    <Stack>
+      <h3 className="text-base font-semibold">{title}</h3>
+      {children}
+    </Stack>
+  </Modal>
+);
 
 // Часть 1: два сетапа одной и той же модалки
 const StandardVsPortal = () => {
@@ -73,14 +54,14 @@ const StandardVsPortal = () => {
                 </Row>
               </Stack>
               {standardOpen && (
-                <Modal title="Стандартная модалка" onClose={() => setStandardOpen(false)}>
+                <ModalContent title="Стандартная модалка" onClose={() => setStandardOpen(false)}>
                   <Text>Закрыть можно крестом по фону, кнопкой ниже или клавишей Escape.</Text>
                   <Row wrap>
                     <Button size="sm" onClick={() => setStandardOpen(false)}>
                       Закрыть
                     </Button>
                   </Row>
-                </Modal>
+                </ModalContent>
               )}
             </div>
           </div>
@@ -102,14 +83,14 @@ const StandardVsPortal = () => {
               </Stack>
               {portalOpen &&
                 createPortal(
-                  <Modal title="Модалка через портал" onClose={() => setPortalOpen(false)}>
+                  <ModalContent title="Модалка через портал" onClose={() => setPortalOpen(false)}>
                     <Text>Закрыть можно крестом по фону, кнопкой ниже или клавишей Escape.</Text>
                     <Row wrap>
                       <Button size="sm" onClick={() => setPortalOpen(false)}>
                         Закрыть
                       </Button>
                     </Row>
-                  </Modal>,
+                  </ModalContent>,
                   document.getElementById('modal-root')
                 )}
             </div>
@@ -153,9 +134,8 @@ const NestedPortals = () => {
         </Row>
         {outerOpen &&
           createPortal(
-            <Modal
+            <ModalContent
               title="Внешняя модалка"
-              zIndex={50}
               onClose={() => {
                 setOuterOpen(false);
                 setInnerOpen(false);
@@ -170,16 +150,12 @@ const NestedPortals = () => {
                   Закрыть
                 </Button>
               </Row>
-            </Modal>,
+            </ModalContent>,
             document.getElementById('modal-root')
           )}
         {innerOpen &&
           createPortal(
-            <Modal
-              title="Внутренняя модалка"
-              zIndex={50}
-              onClose={() => setInnerOpen(false)}
-            >
+            <ModalContent title="Внутренняя модалка" onClose={() => setInnerOpen(false)}>
               <Text>
                 Этот слой позже внешнего в DOM слоя #modal-root, поэтому виден сверху при том же
                 z-index — отдельно согласовывать порядки не нужно.
@@ -189,7 +165,7 @@ const NestedPortals = () => {
                   Закрыть внутреннюю
                 </Button>
               </Row>
-            </Modal>,
+            </ModalContent>,
             document.getElementById('modal-root')
           )}
       </Stack>

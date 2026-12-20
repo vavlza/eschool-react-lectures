@@ -1,7 +1,8 @@
 import { createPortal } from 'react-dom';
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import Button from '../../ui/Button.jsx';
 import Card from '../../ui/Card.jsx';
+import Modal from '../../ui/Modal.jsx';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
@@ -104,36 +105,21 @@ const PortalTooltip = ({ text, fixedZ, children }) => {
   );
 };
 
-// Модалка задаёт слой для всего содержимого: Provider кладёт базовый
-// z-index в LayerContext, и все тултипы внутри считают свой z от него.
-const Modal = ({ zIndex = 50, onClose, children }) => {
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
-  return (
-    <LayerContext value={zIndex}>
-      <div
-        className="fixed inset-0 flex items-center justify-center bg-slate-900/50 p-4"
-        style={{ zIndex }}
-        onClick={onClose}
-      >
-        <div
-          className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <Stack>{children}</Stack>
-        </div>
-      </div>
-    </LayerContext>
-  );
-};
+// ui/Modal + LayerContext: общий компонент кладёт базовый z-index в контекст,
+// и все тултипы внутри считают свой z от него.
+const ModalWithLayer = ({ zIndex = 50, onClose, children }) => (
+  <LayerContext value={zIndex}>
+    <Modal
+      zIndex={zIndex}
+      widthClass="max-w-md"
+      onClose={onClose}
+      onBackdropClick={onClose}
+      onCardClick={(event) => event.stopPropagation()}
+    >
+      <Stack>{children}</Stack>
+    </Modal>
+  </LayerContext>
+);
 
 // Часть 1: тултип внутри модалки — конфликтов нет, оба варианта читают слой из контекста
 const TooltipInsideModal = () => {
@@ -153,7 +139,7 @@ const TooltipInsideModal = () => {
           </Button>
         </Row>
         {open && (
-          <Modal onClose={() => setOpen(false)}>
+          <ModalWithLayer onClose={() => setOpen(false)}>
             <h3 className="text-base font-semibold">Модалка и её тултипы</h3>
             <Text>
               Модалка положила в LayerContext значение 50. Оба тултипа ниже читают его через
@@ -180,7 +166,7 @@ const TooltipInsideModal = () => {
                 Закрыть модалку
               </Button>
             </Row>
-          </Modal>
+          </ModalWithLayer>
         )}
       </Stack>
     </Card>
@@ -205,7 +191,7 @@ const HardcodedZConflict = () => {
           </Button>
         </Row>
         {open && (
-          <Modal onClose={() => setOpen(false)}>
+          <ModalWithLayer onClose={() => setOpen(false)}>
             <h3 className="text-base font-semibold">Что сломалось без контекста</h3>
             <Row wrap>
               <InlineTooltip text="Inline с z 10: работает, z локальный" fixedZ={10}>
@@ -233,7 +219,7 @@ const HardcodedZConflict = () => {
                 Закрыть модалку
               </Button>
             </Row>
-          </Modal>
+          </ModalWithLayer>
         )}
       </Stack>
     </Card>

@@ -1,6 +1,13 @@
 import React, { useEffect } from 'react';
 
-const Modal = ({ onCardClick, onClose, onBackdropClick, children }) => {
+const Modal = ({
+  onCardClick,
+  onClose,
+  onBackdropClick,
+  zIndex = 50,
+  widthClass = 'max-w-sm',
+  children,
+}) => {
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -15,11 +22,12 @@ const Modal = ({ onCardClick, onClose, onBackdropClick, children }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 flex items-center justify-center bg-slate-900/50 p-4"
+      style={{ zIndex }}
       onClick={onBackdropClick}
     >
       <div
-        className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-xl"
+        className={`relative w-full ${widthClass} rounded-xl bg-white p-5 shadow-xl`}
         onClick={onCardClick}
       >
         <button
