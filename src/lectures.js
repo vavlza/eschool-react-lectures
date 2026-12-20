@@ -200,6 +200,32 @@ const LECTURES = [
       },
     ],
   },
+  {
+    id: 'lecture-4',
+    title: 'Лекция 4',
+    slides: 'https://docs.google.com/presentation/d/1R0q1AKbPa9GcwVMu3eq51QafDg8R0yoafV1lQ-3Soh8',
+    demos: [
+      {
+        id: 'portals',
+        title: 'ReactDOM.createPortal',
+        file: 'lecture-4/demos/Portals.jsx',
+        note: 'Сравнение подходов к рендеру UI-элементов через React Portals и напрямую в DOM.',
+      },
+      {
+        id: 'modal-setups',
+        title: 'Модальные окна на Portals VS стандартные',
+        file: 'lecture-4/demos/ModalSetups.jsx',
+        note: 'Стандартная модалка — потомок карточки в DOM: fixed inset-0 позиционируется от карточки с transform, а overflow: hidden её обрезает. Портальная рендерится в отдельный слой #modal-root в конце body, вне #root, и занимает весь экран. Во второй части внешняя и внутренняя модалки лежат в одном слое: внутренняя позже в DOM и при равном z-index сверху.',
+      },
+      {
+        id: 'portals-and-context',
+        title: 'Совместное использование Portals и ContextAPI',
+        file: 'lecture-4/demos/PortalsAndContext.jsx',
+        note: 'Тултип внутри модалки: портал меняет DOM-контейнер, но не React-дерево, поэтому тултип читает LayerContext оттуда, где написан, и ставит z = слой + 10. Inline-тултип с захардкоженным z = 10 работает внутри контекста стекинга модалки, а портальный с тем же z уходит под бэкдроп модалки z 50 — поэтому z надо брать из контекста, а не из константы.',
+      },
+      
+    ],
+  }
 ];
 
 // Номер демо — её место в списке
