@@ -223,6 +223,12 @@ const LECTURES = [
         file: 'lecture-4/demos/PortalsAndContext.jsx',
         note: 'Тултип внутри модалки: портал меняет DOM-контейнер, но не React-дерево, поэтому тултип читает LayerContext оттуда, где написан, и ставит z = слой + 10. Inline-тултип с захардкоженным z = 10 работает внутри контекста стекинга модалки, а портальный с тем же z уходит под бэкдроп модалки z 50 — поэтому z надо брать из контекста, а не из константы.',
       },
+      {
+        id: 'error-boundary',
+        title: 'ErrorBoundary: ownerStack и границы применимости',
+        file: 'lecture-4/demos/ErrorBoundary.jsx',
+        note: 'Две кнопки с ошибкой при рендере: без локального boundary ошибку ловит только общий DemoBoundary из App, и падает всё демо; с локальным DemoBoundary и кастомным fallback изолируется одна карточка, а в консоли componentDidCatch печатает ownerStack из React.captureOwnerStack(). Во второй части errorBoundary не срабатывает: ошибка в обработчике события и в setTimeout падают в консоль как uncaught, компонент продолжает жить.',
+      },
       
     ],
   }
