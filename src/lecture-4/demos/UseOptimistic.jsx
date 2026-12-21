@@ -4,6 +4,7 @@ import Card from '../../ui/Card.jsx';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
+import wait from '../../utils/wait.js';
 
 const DELAY = 2000; // сколько «сервер» отвечает на сообщение
 const LOG_ROWS = 5;
@@ -19,8 +20,6 @@ const nextId = () => {
   lastId += 1;
   return lastId;
 };
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Редьюсер для useOptimistic, как у useState: (state, optimisticMessage) => newState
 const appendMessage = (state, optimisticMessage) => [...state, optimisticMessage];

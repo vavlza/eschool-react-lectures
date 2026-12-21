@@ -55,3 +55,4 @@ npm run dev
 | `MemoValue.jsx`             | пропущенная зависимость `b` в `useMemo`: `react-hooks/exhaustive-deps`                                                                                                            |
 | `RefStatePrev.jsx`          | чтение `ref.current` во время рендера: `react-hooks/refs`                                                                                                                         |
 | `MemoReferences.jsx`        | нестабильные зависимости `useMemo` и чтение `ref.current` во время рендера: `react-hooks/exhaustive-deps`, `react-hooks/refs`; неиспользуемая переменная `tick`: `no-unused-vars` |
+| `UseImperativeHandleDeps.jsx` | пропущенная зависимость `count` в `useImperativeHandle`: `react-hooks/exhaustive-deps` — так демо показывает устаревший хэндл                                                  |

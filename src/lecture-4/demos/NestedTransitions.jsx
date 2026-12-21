@@ -4,6 +4,7 @@ import Card from '../../ui/Card.jsx';
 import Row from '../../ui/Row.jsx';
 import Stack from '../../ui/Stack.jsx';
 import Text from '../../ui/Text.jsx';
+import wait from '../../utils/wait.js';
 
 const CELL_COUNT = 100;
 const CELL_MS = 3; // 100 ячеек × 3 мс ≈ 300 мс на один рендер сетки
@@ -18,8 +19,6 @@ const block = (ms) => {
     // ничего не делаем — просто не отдаём поток
   }
 };
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const Cell = ({ seed, index }) => {
   block(CELL_MS);
