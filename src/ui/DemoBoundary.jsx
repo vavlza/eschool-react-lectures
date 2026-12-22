@@ -1,17 +1,32 @@
-import { Component } from 'react';
+import React, { Component } from 'react';
 
-// Ловит ошибки рендера внутри демо: приложение не белеет, а показывает саму ошибку
 export default class DemoBoundary extends Component {
   state = { error: null };
 
+  reset = () => {
+    this.setState({ error: null });
+  };
+
   static getDerivedStateFromError(error) {
     return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.warn({
+      error, 
+      info, 
+      ownerStack: React.captureOwnerStack()
+    })
   }
 
   render() {
     const { error } = this.state;
     if (!error) {
       return this.props.children;
+    }
+    if (this.props.fallback) {
+      const fallback = this.props.fallback;
+      return typeof fallback === 'function' ? fallback(this.reset) : fallback;
     }
     return (
       <div className="rounded-xl border border-red-300 bg-red-50 p-6">
