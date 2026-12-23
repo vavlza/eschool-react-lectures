@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
-import Card from './Card.jsx';
+import Card from './Card';
+import type { CardProps } from './Card';
 
-const FlashingCard = ({ children, ...cardProps }) => {
-  const ref = useRef(null);
+// Пропсы те же, что у Card
+const FlashingCard = ({ children, ...cardProps }: CardProps) => {
+  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const el = ref.current;

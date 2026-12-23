@@ -1,6 +1,12 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
-const Snack = ({ id, text, onClose }) => {
+export type SnackbarProps = {
+  id: number;
+  text: string;
+  onClose: (id: number) => void;
+};
+
+const Snack = ({ id, text, onClose }: SnackbarProps) => {
   useEffect(() => {
     const timer = setTimeout(() => onClose(id), 4000);
     return () => clearTimeout(timer);

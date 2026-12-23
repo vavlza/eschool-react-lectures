@@ -1,10 +1,10 @@
 import { useImperativeHandle, useRef, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import Row from '../../ui/Row.jsx';
-import Stack from '../../ui/Stack.jsx';
-import Text from '../../ui/Text.jsx';
-import wait from '../../utils/wait.js';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import Row from '../../ui/Row';
+import Stack from '../../ui/Stack';
+import Text from '../../ui/Text';
+import wait from '../../utils/wait';
 
 const ProfileForm = ({ ref }) => {
   const nameRef = useRef(null);

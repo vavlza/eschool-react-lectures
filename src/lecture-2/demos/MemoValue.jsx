@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import Row from '../../ui/Row.jsx';
-import Text from '../../ui/Text.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import Row from '../../ui/Row';
+import Text from '../../ui/Text';
 
 const calls = { plain: 0, all: 0, part: 0 };
 

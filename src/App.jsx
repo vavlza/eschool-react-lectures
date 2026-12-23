@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { LECTURES, resolveRoute } from './lectures.js';
-import DemoBoundary from './ui/DemoBoundary.jsx';
+import { LECTURES, resolveRoute } from './lectures';
+import DemoBoundary from './ui/DemoBoundary';
 
 const readRoute = () => window.location.hash.slice(1);
 

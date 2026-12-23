@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import Row from '../../ui/Row.jsx';
-import Stack from '../../ui/Stack.jsx';
-import FlashingCard from '../../ui/FlashingCard.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import Row from '../../ui/Row';
+import Stack from '../../ui/Stack';
+import FlashingCard from '../../ui/FlashingCard';
 
 const PRODUCTS = [
   { id: 'p1', name: 'Ноутбук', price: 85000 },

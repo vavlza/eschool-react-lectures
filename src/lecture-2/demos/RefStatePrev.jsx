@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import Row from '../../ui/Row.jsx';
-import Stack from '../../ui/Stack.jsx';
-import Text from '../../ui/Text.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import Row from '../../ui/Row';
+import Stack from '../../ui/Stack';
+import Text from '../../ui/Text';
 
 // Часть 1: ref меняется мимо рендера, state вызывает рендер
 
