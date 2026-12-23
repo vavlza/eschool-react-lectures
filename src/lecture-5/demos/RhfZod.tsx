@@ -1,104 +1,148 @@
-import { useState } from 'react';
-import { useForm, useFormState } from 'react-hook-form';
-import type { Control } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { z } from 'zod';
 import Button from '../../ui/Button';
-import FlashingCard from '../../ui/FlashingCard';
 import Row from '../../ui/Row';
-import Text from '../../ui/Text';
 import CheckboxField from '../support/CheckboxField';
 import Field from '../support/Field';
-import { EMPTY_VALUES, INPUT_TYPE, LABELS, TEXT_FIELDS } from '../support/form';
-import JsonView from '../support/JsonView';
-import PartLayout from '../support/PartLayout';
+import { EMPTY_VALUES } from '../support/form';
+import type { ProfileValues } from '../support/form';
 import RenderCount from '../support/RenderCount';
-import { registrationFields, registrationSchema } from '../support/registrationSchema';
-import type { RegistrationData, RegistrationInput } from '../support/registrationSchema';
-import { registerUser } from '../support/server';
+import SelectField from '../support/SelectField';
+import { profileSchema } from '../support/profileSchema';
+import type { ProfileData, ProfileInput } from '../support/profileSchema';
+import { saveProfile } from '../support/server';
+import Card from '../../ui/Card';
 
-// Часть 1: та же форма, правила — в схеме
-// register(name) подключает input к форме и возвращает пропсы для него: name, onChange, onBlur и ref.
-// Значения лежат в DOM, стейта в компоненте нет — печать не вызывает рендер
-// resolver говорит useForm, как проверять значения: zodResolver сам прогоняет их через схему и
-// раскладывает issues по полям. У хука три типа: что лежит в полях (RegistrationInput), контекст
-// и что уходит в onSubmit (RegistrationData). В полях age — строка, в onSubmit — уже число
+const LABELS: Record<keyof ProfileValues, string> = {
+  firstName: 'Имя',
+  lastName: 'Фамилия',
+  middleName: 'Отчество',
+  noMiddleName: 'Нет отчества',
+  age: 'Возраст',
+  gender: 'Пол',
+  armyServed: 'Пройдена служба в армии',
+  workingPensioner: 'Работающий пенсионер',
+  employer: 'Работодатель',
+};
 
-type Mode = 'onSubmit' | 'onBlur' | 'onChange';
+const GENDERS = [
+  { value: 'male', label: 'Мужской' },
+  { value: 'female', label: 'Женский' },
+] as const;
 
-const MODES: { value: Mode; hint: string }[] = [
-  { value: 'onSubmit', hint: 'проверять при отправке, дальше — после каждой правки' },
-  { value: 'onBlur', hint: 'проверять при уходе из поля и при отправке' },
-  { value: 'onChange', hint: 'проверять на каждый символ' },
-];
+type Watched = { gender: string; age: string; workingPensioner?: boolean | undefined };
 
-const RhfZodForm = ({ mode }: { mode: Mode }) => {
+const showArmy = (values: Watched) => values.gender === 'male' && Number(values.age) > 18;
+
+const showPensioner = (values: Watched) =>
+  Number(values.age) > (values.gender === 'male' ? 65 : values.gender === 'female' ? 60 : Infinity);
+
+const showEmployer = (values: Watched) => showPensioner(values) && values.workingPensioner === true;
+
+const RhfZod = () => {
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    setError,
     formState: { errors, isSubmitting },
-  } = useForm<RegistrationInput, unknown, RegistrationData>({
-    resolver: zodResolver(registrationSchema),
+  } = useForm<ProfileInput, unknown, ProfileData>({
+    resolver: zodResolver(profileSchema),
     defaultValues: EMPTY_VALUES,
-    mode,
+    shouldUnregister: true,
   });
-  const [submitted, setSubmitted] = useState<RegistrationData | null>(null);
 
-  console.log('рендер <RhfZodForm />');
+  console.log('рендер <RhfZod />');
 
-  const onSubmit = async (data: RegistrationData) => {
-    const result = await registerUser(data);
-    if (!result.ok) {
-      // Ошибка сервера — в поле email: появится там же, где ошибки схемы
-      setError(result.field, { type: 'server', message: result.message });
-      setSubmitted(null);
-      return;
-    }
-    setSubmitted(result.data);
+  const [gender, age, workingPensioner] = useWatch({
+    control,
+    name: ['gender', 'age', 'workingPensioner'],
+  });
+  const deps = { gender, age, workingPensioner };
+
+  const onSubmit = async (data: ProfileData) => {
+    console.log('отправлено:', data);
+    await saveProfile(data);
   };
 
   const handleReset = () => {
     reset();
-    setSubmitted(null);
   };
 
   return (
-    <PartLayout
-      side={
-        <>
-          <RenderCount />
-          <Text>
-            Печатайте: рендера нет. Отправьте пустую форму — ошибки появятся под полями, а фокус
-            встанет на первое невалидное поле. Пока идёт запрос, isSubmitting держит кнопку
-            отключённой: повторный клик не отправит форму. Введите email на taken.ru: сервер ответит
-            ошибкой, и она ляжет в email через setError.
-          </Text>
-          <JsonView value={submitted} />
-        </>
-      }
-    >
-      <FlashingCard title="Форма регистрации">
-        {/* noValidate отключает браузерную проверку: иначе она перехватит отправку раньше схемы */}
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3">
-          {TEXT_FIELDS.map((name) => (
-            <Field
-              key={name}
-              id={`rz-${name}`}
-              label={LABELS[name]}
-              type={INPUT_TYPE[name]}
-              error={errors[name]?.message}
-              {...register(name)}
-            />
+    <Card title="Анкета" className="max-w-md">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3">
+        <RenderCount />
+        <Field
+          id="rz-firstName"
+          label={LABELS.firstName}
+          error={errors.firstName?.message}
+          {...register('firstName')}
+        />
+        <Field
+          id="rz-lastName"
+          label={LABELS.lastName}
+          error={errors.lastName?.message}
+          {...register('lastName')}
+        />
+        <Field
+          id="rz-middleName"
+          label={LABELS.middleName}
+          error={errors.middleName?.message}
+          {...register('middleName')}
+        />
+        <CheckboxField
+          id="rz-noMiddleName"
+          label={LABELS.noMiddleName}
+          error={errors.noMiddleName?.message}
+          {...register('noMiddleName', { deps: ['middleName'] })}
+        />
+        <Field
+          id="rz-age"
+          label={LABELS.age}
+          type="number"
+          error={errors.age?.message}
+          {...register('age')}
+        />
+        <SelectField
+          id="rz-gender"
+          label={LABELS.gender}
+          error={errors.gender?.message}
+          {...register('gender')}
+        >
+          <option value="">— выберите —</option>
+          {GENDERS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
           ))}
+        </SelectField>
+        {showArmy(deps) && (
           <CheckboxField
-            id="rz-agree"
-            label={LABELS.agree}
-            error={errors.agree?.message}
-            {...register('agree')}
+            id="rz-armyServed"
+            label={LABELS.armyServed}
+            error={errors.armyServed?.message}
+            {...register('armyServed')}
           />
-          <Row className="mt-1">
+        )}
+        {showPensioner(deps) && (
+          <CheckboxField
+            id="rz-workingPensioner"
+            label={LABELS.workingPensioner}
+            error={errors.workingPensioner?.message}
+            {...register('workingPensioner', { deps: ['employer'] })}
+          />
+        )}
+        {showEmployer(deps) && (
+          <Field
+            id="rz-employer"
+            label={LABELS.employer}
+            error={errors.employer?.message}
+            {...register('employer')}
+          />
+        )}
+        <Row className="mt-1 justify-between">
+          <Row>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Отправляю…' : 'Отправить'}
             </Button>
@@ -106,141 +150,10 @@ const RhfZodForm = ({ mode }: { mode: Mode }) => {
               reset()
             </Button>
           </Row>
-        </form>
-      </FlashingCard>
-    </PartLayout>
+        </Row>
+      </form>
+    </Card>
   );
 };
-
-// mode передаётся в useForm при создании формы. Смена режима пересоздаёт форму: key меняется,
-// и React монтирует её заново — вместе со значениями и ошибками
-const ValidatedFormPart = () => {
-  const [mode, setMode] = useState<Mode>('onSubmit');
-
-  return (
-    <div className="flex flex-col gap-4">
-      <Row wrap>
-        <Text>mode:</Text>
-        {MODES.map((item) => (
-          <Button
-            key={item.value}
-            size="sm"
-            variant={mode === item.value ? 'primary' : 'secondary'}
-            onClick={() => setMode(item.value)}
-          >
-            {item.value}
-          </Button>
-        ))}
-        <Text>{MODES.find((item) => item.value === mode)?.hint}</Text>
-      </Row>
-      <RhfZodForm key={mode} mode={mode} />
-    </div>
-  );
-};
-
-const contactSchema = registrationFields.pick({ name: true, email: true });
-type ContactInput = z.input<typeof contactSchema>;
-
-// Часть 2: formState — состояние формы
-// formState — это Proxy: RHF подписывает компонент только на прочитанные им поля. Панель
-// состояния вынесена в потомка с useFormState: флаги обновляются, а сама форма не рендерится.
-// isValid — особый флаг: пока его кто-то читает, RHF проверяет схему на каждое изменение,
-// не дожидаясь отправки
-
-const StatePanel = ({ control }: { control: Control<ContactInput> }) => {
-  const { isDirty, isValid, isSubmitting, isSubmitSuccessful, dirtyFields, touchedFields } =
-    useFormState({ control });
-
-  console.log('рендер <StatePanel />');
-
-  const rows: [string, string][] = [
-    ['isDirty', String(isDirty)],
-    ['isValid', String(isValid)],
-    ['isSubmitting', String(isSubmitting)],
-    ['isSubmitSuccessful', String(isSubmitSuccessful)],
-    ['dirtyFields', JSON.stringify(Object.keys(dirtyFields))],
-    ['touchedFields', JSON.stringify(Object.keys(touchedFields))],
-  ];
-
-  return (
-    <FlashingCard title="useFormState">
-      <ul className="flex flex-col gap-1 font-mono text-xs">
-        {rows.map(([flag, value]) => (
-          <li key={flag}>
-            <span className="text-slate-400">{flag}:</span> {value}
-          </li>
-        ))}
-      </ul>
-    </FlashingCard>
-  );
-};
-
-const StateForm = () => {
-  const { register, control, handleSubmit, reset } = useForm<ContactInput>({
-    resolver: zodResolver(contactSchema),
-    defaultValues: { name: '', email: '' },
-  });
-  const [submitted, setSubmitted] = useState<ContactInput | null>(null);
-
-  console.log('рендер <StateForm />');
-
-  return (
-    <PartLayout
-      side={
-        <>
-          <RenderCount />
-          <StatePanel control={control} />
-          <Text>
-            Печатайте: флаги меняются, а форма не вспыхивает — перерисовывается только панель.
-            isValid станет true до всякой отправки: панель его читает, и RHF проверяет схему на
-            каждом изменении. После отправки появится isSubmitSuccessful, а «reset()» вернёт
-            начальные значения и флаги.
-          </Text>
-          <JsonView value={submitted} />
-        </>
-      }
-    >
-      <FlashingCard title="Форма обратной связи">
-        <form
-          onSubmit={handleSubmit((data) => setSubmitted(data))}
-          noValidate
-          className="flex flex-col gap-3"
-        >
-          <Field id="rs-name" label={LABELS.name} {...register('name')} />
-          <Field id="rs-email" label={LABELS.email} type="email" {...register('email')} />
-          <Row className="mt-1">
-            <Button type="submit">Отправить</Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                reset();
-                setSubmitted(null);
-              }}
-            >
-              reset()
-            </Button>
-          </Row>
-        </form>
-      </FlashingCard>
-    </PartLayout>
-  );
-};
-
-const RhfZod = () => (
-  <div className="flex flex-col gap-8">
-    <section className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
-        Форма со схемой
-      </h2>
-      <ValidatedFormPart />
-    </section>
-    <section className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold tracking-wider text-slate-400 uppercase">
-        formState: состояние формы
-      </h2>
-      <StateForm />
-    </section>
-  </div>
-);
 
 export default RhfZod;

@@ -1,36 +1,28 @@
-import type { Registration } from './server';
+// Анкета из демо лекции 5. Общее у демок только начальные значения и их тип. Подписи полей,
+// варианты пола и правила появления зависимых полей записаны отдельно в каждой демке
 
-export const EMPTY_VALUES: Registration = {
-  name: '',
-  email: '',
+export type ProfileValues = {
+  firstName: string;
+  lastName: string;
+  middleName: string;
+  noMiddleName: boolean;
+  // Всё, что приходит из input, — строки: число из поля type="number" тоже сначала строка
+  age: string;
+  // Пол — один из вариантов или пустая строка, пока ничего не выбрано
+  gender: 'male' | 'female' | '';
+  armyServed: boolean;
+  workingPensioner: boolean;
+  employer: string;
+};
+
+export const EMPTY_VALUES: ProfileValues = {
+  firstName: '',
+  lastName: '',
+  middleName: '',
+  noMiddleName: false,
   age: '',
-  password: '',
-  confirm: '',
-  agree: false,
+  gender: '',
+  armyServed: false,
+  workingPensioner: false,
+  employer: '',
 };
-
-export const LABELS: Record<keyof Registration, string> = {
-  name: 'Имя',
-  email: 'Email',
-  age: 'Возраст',
-  password: 'Пароль',
-  confirm: 'Пароль ещё раз',
-  agree: 'Соглашаюсь с условиями',
-};
-
-// Текстовые поля формы и типы их input
-export const TEXT_FIELDS = ['name', 'email', 'age', 'password', 'confirm'] as const;
-export type TextField = (typeof TEXT_FIELDS)[number];
-
-export const INPUT_TYPE: Record<TextField, string> = {
-  name: 'text',
-  email: 'email',
-  age: 'number',
-  password: 'password',
-  confirm: 'password',
-};
-
-// Текст ошибки для каждого поля: undefined — ошибки нет
-export type FieldErrors = Partial<Record<keyof Registration, string>>;
-
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
