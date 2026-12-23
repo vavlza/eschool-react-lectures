@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
 
 const outside = {}; // создаётся один раз при загрузке модуля
 

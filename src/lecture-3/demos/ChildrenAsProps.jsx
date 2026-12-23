@@ -1,10 +1,10 @@
 import { memo, useCallback, useMemo, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import FlashingCard from '../../ui/FlashingCard.jsx';
-import Row from '../../ui/Row.jsx';
-import Stack from '../../ui/Stack.jsx';
-import Text from '../../ui/Text.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import FlashingCard from '../../ui/FlashingCard';
+import Row from '../../ui/Row';
+import Stack from '../../ui/Stack';
+import Text from '../../ui/Text';
 
 const Child = ({ title, text }) => (
   <FlashingCard code title={title}>

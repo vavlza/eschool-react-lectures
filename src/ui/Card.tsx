@@ -1,7 +1,16 @@
+import type { ReactNode, Ref } from 'react';
 import clsx from 'clsx';
 
 // code — в заголовке код: выводится моноширинным шрифтом, без заглавных букв
-const Card = ({ title, code = false, className, ref, children }) => {
+export type CardProps = {
+  title?: string;
+  code?: boolean;
+  className?: string;
+  ref?: Ref<HTMLElement>;
+  children?: ReactNode;
+};
+
+const Card = ({ title, code = false, className, ref, children }: CardProps) => {
   return (
     <section
       ref={ref}

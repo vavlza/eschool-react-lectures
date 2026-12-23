@@ -1,4 +1,14 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
+
+export type ModalProps = {
+  onClose: () => void;
+  onCardClick?: MouseEventHandler<HTMLDivElement>;
+  onBackdropClick?: MouseEventHandler<HTMLDivElement>;
+  zIndex?: number;
+  widthClass?: string;
+  children?: ReactNode;
+};
 
 const Modal = ({
   onCardClick,
@@ -7,9 +17,9 @@ const Modal = ({
   zIndex = 50,
   widthClass = 'max-w-sm',
   children,
-}) => {
+}: ModalProps) => {
   useEffect(() => {
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
       }
@@ -17,7 +27,7 @@ const Modal = ({
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-    }
+    };
   }, [onClose]);
 
   return (

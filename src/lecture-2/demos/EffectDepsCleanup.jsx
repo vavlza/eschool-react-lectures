@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import Button from '../../ui/Button.jsx';
-import Card from '../../ui/Card.jsx';
-import Row from '../../ui/Row.jsx';
+import Button from '../../ui/Button';
+import Card from '../../ui/Card';
+import Row from '../../ui/Row';
 
 const EffectDeps = () => {
   const [count, setCount] = useState(0);
