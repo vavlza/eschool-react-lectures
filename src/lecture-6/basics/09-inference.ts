@@ -7,46 +7,41 @@
 
 // ----- const, let и литералы -----
 
-// let можно перезаписать другим значением, поэтому литерал расширяется до string: во вторую строку
-// можно записать любую строку
+// let: литерал расширяется до string.
 let status = 'new'; // => string
 status = 'paid';
 
-// const перезаписать нельзя: тип остаётся литералом
+// const: тип остаётся литералом.
 const role = 'admin'; // => "admin"
 
-// Внутри массива и объекта литералы расширяются даже с const: сам массив и поля объекта менять можно
+// В массиве/объекте литералы расширяются даже с const.
 const STATUSES = ['new', 'paid']; // => string[]
 const SETTINGS = { theme: 'dark', sound: false }; // => { theme: string; sound: boolean; }
 
-// as const раскидывает const на всю глубину: литералы остаются, менять ничего нельзя
+// as const: литералы на всю глубину, менять нельзя.
 const STATUSES_READONLY = ['new', 'paid'] as const; // => readonly ["new", "paid"]
 
-// typeof берёт тип у значения, [number] — любой элемент массива. Список изменили — тип обновился сам
+// (typeof X)[number] — тип элемента.
 type Status = (typeof STATUSES_READONLY)[number]; // => "new" | "paid"
 
-// Аннотация параметра сужает то, что можно передать
+// Аннотация сужает вход.
 const acceptStatus = (status: Status) => status; // => (status: Status) => "new" | "paid"
 
-// Строку вне Status компилятор не пропустит
-// @ts-expect-error
+// Вне Status не пропустит.
 acceptStatus('active');
-// ↳ Argument of type '"active"' is not assignable to parameter of type '"new" | "paid"'.
 
 // ----- Функция -----
 
-// Тип выводится из параметров и из того, что функция возвращает: результат — число
+// Тип выводится из параметров и return.
 const area = (radius: number) => Math.PI * radius ** 2; // => (radius: number) => number
 
-// Параметры не выводятся. Поэтому их аннотируют, а всё остальное TypeScript выводит сам
-// @ts-expect-error
+// Параметры аннотируют, остальное выводится.
 const doubleUntyped = (value) => value * 2;
-// ↳ Parameter 'value' implicitly has an 'any' type.
 const double = (value: number) => value * 2; // => (value: number) => number
 
 // ----- Что выводят функции браузера -----
 
-// Честный тип: элемента на странице может не быть, значения в хранилище — тоже
+// Библиотечные типы включают null где его может не быть.
 const profile = document.getElementById('profile'); // => HTMLElement | null
 const theme = localStorage.getItem('theme'); // => string | null
 
@@ -55,26 +50,23 @@ const theme = localStorage.getItem('theme'); // => string | null
 type Gender = 'male' | 'female';
 type GenderList = { value: Gender; label: string }[];
 
-// Без аннотации value — string: TypeScript не знает, что список полный
+// Без аннотации value — string.
 const GENDERS = [
   { value: 'male', label: 'Мужской' },
   { value: 'female', label: 'Женский' },
 ]; // => { value: string; label: string; }[]
 
-// Аннотация проверяет значения, но заменяет тип: value становится всем Gender сразу.
-// В подсказке редактора тип показан именем алиаса
+// Аннотация проверяет, но тип расширяет до Gender.
 const GENDERS_ANNOTATED: GenderList = [
   { value: 'male', label: 'Мужской' },
   { value: 'female', label: 'Женский' },
 ]; // => GenderList
 
-// satisfies проверяет так же, а тип оставляет узким: value — по-прежнему 'male' или 'female'
+// satisfies проверяет так же, но тип оставляет узким.
 const GENDERS_CHECKED = [
   { value: 'male', label: 'Мужской' },
   { value: 'female', label: 'Женский' },
 ] satisfies GenderList; // => ({ value: "male"; label: string; } | { value: "female"; label: string; })[]
 
-// satisfies не пропустит опечатку в значении, а as — пропустит: 'other' as Gender компилируется
-// @ts-expect-error
+// Опечатка: satisfies ловит, as — нет.
 const GENDERS_WRONG = [{ value: 'other', label: '—' }] satisfies GenderList;
-// ↳ Type '"other"' is not assignable to type 'Gender'.

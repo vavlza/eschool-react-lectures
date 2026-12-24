@@ -9,7 +9,7 @@ import TypedValue from '../support/TypedValue';
 
 // ----- Инлайн-обработчик -----
 
-// Обработчик записан прямо в JSX, и тип event TypeScript берёт из onChange инпута
+// Инлайн: тип event берётся из onChange.
 const InlineDemo = () => {
   const [query, setQuery] = useState('');
 
@@ -25,20 +25,18 @@ const InlineDemo = () => {
 
 // ----- Вынесенный обработчик -----
 
-// Вынесенному обработчику тип брать неоткуда, поэтому event аннотируют тем же типом,
-// который подсказывает onChange у инлайн-обработчика. React.ChangeEvent<HTMLInputElement> —
-// то же самое: ChangeEvent импортирован из react, а запись через точку берёт тип из объекта React
+// Вынесенному обработчику тип указывают явно (тот же, что подсказывает onChange).
 const handleSearch = (event: ChangeEvent<HTMLInputElement>) =>
   console.log('поиск:', event.target.value); // => (event: ChangeEvent<HTMLInputElement>) => void
 
-// Тот же инпут, но обработчик вынесен
+// Тот же инпут, обработчик вынесен.
 const SeparateDemo = () => (
   <input className="input" placeholder="поиск: обработчик вынесен" onChange={handleSearch} />
 );
 
 // ----- Значение поля — всегда строка -----
 
-// В input с type="number" лежит строка, а пустое поле даёт ''. Числом значение становится после Number
+// В поле всегда строка; числом становится после Number.
 const toAge = (event: ChangeEvent<HTMLInputElement>): number | null =>
   event.target.value === '' ? null : Number(event.target.value); // здесь event.target.value: string
 
@@ -49,8 +47,7 @@ type Field = keyof Values; // => keyof Values
 
 const EMPTY: Values = { firstName: '', lastName: '', city: '' };
 
-// Вариант 1: имя приходит из типизированного ключа, а не из разметки. Опечатка в имени невозможна:
-// fieldProps('fristName') не скомпилируется
+// Имя — типизированный ключ: опечатка не скомпилируется.
 const fieldPropsOf =
   (values: Values, onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void) =>
   (field: Field) => ({
@@ -59,10 +56,7 @@ const fieldPropsOf =
     onChange,
   });
 
-// Вариант 2: имя читают из разметки и проверяют предикатом — как данные снаружи.
-// Так же можно было написать event.target.name as Field, но as не проверяет: опечатка в name
-// прошла бы молча
-// EMPTY здесь как образец формы: у любого Values те же ключи
+// Имя из разметки проверяем предикатом (event.target.name as Field не проверяет).
 const isField = (name: string): name is Field => name in EMPTY; // => (name: string) => name is Field
 
 const ValuesDemo = () => {
@@ -81,10 +75,10 @@ const ValuesDemo = () => {
     setValues({ ...values, [name]: event.target.value });
   };
 
-  // У галочки значение читают из checked
+  // У галочки — checked.
   const handleConsent = (event: ChangeEvent<HTMLInputElement>) => setConsent(event.target.checked); // здесь event.target.checked: boolean
 
-  // У события отправки target — сама форма: из неё собирают FormData
+  // target у submit-события — сама форма.
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.target); // => FormData

@@ -17,7 +17,7 @@ const TICKETS: Ticket[] = [
 
 // ----- Список без дженерика -----
 
-// Компонент не знает, что придёт, и передаёт колбэку unknown
+// Компонент не знает тип элемента — колбэку идёт unknown.
 const AnyList = ({
   items,
   renderItem,
@@ -32,8 +32,7 @@ const AnyList = ({
   </ul>
 );
 
-// В колбэке приходится обещать, что item — заказ. as не проверяет: передайте сюда билеты, и цена
-// окажется undefined — TypeScript ни о чём не предупредит
+// as не проверяет: с билетами цена станет undefined молча.
 const AnyListDemo = () => {
   const [source, setSource] = useState<'orders' | 'tickets'>('orders');
 
@@ -67,16 +66,14 @@ const AnyListDemo = () => {
 
 // ----- Дженерик-компонент -----
 
-// T — тип элемента. Он определяется при использовании: items={ORDERS} делает T типом Order,
-// и renderItem получает тот же T
+// T выводится из items и связывает все колбэки.
 type ListProps<T> = {
   items: T[];
   getKey: (item: T) => string;
   renderItem: (item: T) => ReactNode;
 }; // => { items: T[]; getKey: (item: T) => string; renderItem: (item: T) => ReactNode; }
 
-// В .tsx у стрелочной функции нельзя написать <T>: это похоже на тег. Пишут <T,> или
-// <T extends unknown>, либо объявляют функцию: function List<T>(props: ListProps<T>) { … }
+// В .tsx у стрелки пишут <T,> — иначе <T> похоже на тег.
 const List = <T,>({ items, getKey, renderItem }: ListProps<T>) => (
   <ul className="list-disc pl-5 text-sm">
     {items.map((item) => (
@@ -85,8 +82,7 @@ const List = <T,>({ items, getKey, renderItem }: ListProps<T>) => (
   </ul>
 ); // => <T>({ items, getKey, renderItem }: ListProps<T>) => JSX.Element
 
-// Один и тот же компонент для двух разных данных. Тип заказа и билета подсказывает редактор:
-// order.amount есть, а ticket.amount — нет
+// Один компонент — два элемента: order.amount есть, ticket.amount нет.
 const ListDemo = () => (
   <Card title="Дженерик-компонент">
     <Stack>

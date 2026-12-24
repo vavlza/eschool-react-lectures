@@ -10,15 +10,14 @@ import TypeBadge from '../support/TypeBadge';
 
 // ----- Свои пропсы -----
 
-// Пропсы — обычный тип объекта. ? означает «может не быть»: тип поля объединяется с undefined
+// Пропсы — обычный тип объекта; ? — поле может отсутствовать.
 type GreetProps = {
   name: string;
   age?: number;
   onHi?: (name: string) => void;
 };
 
-// Тип пропсов указывают в параметре функции. Возвращаемый тип выводится сам: React.FC для этого
-// не нужен. Значение по умолчанию забирает undefined — внутри age всегда число
+// Тип — в параметре, return выводится. С дефолтом внутри age всегда number.
 const Greet = ({ name, age = 18, onHi }: GreetProps) => (
   <p className="text-sm">
     Привет, {name}! {age} лет. {/* здесь age: number */}
@@ -28,11 +27,9 @@ const Greet = ({ name, age = 18, onHi }: GreetProps) => (
   </p>
 ); // => ({ name, age, onHi }: GreetProps) => JSX.Element
 
-// ----- FC<Props>: готовый тип компонента -----
+// ----- FC<Props> -----
 
-// FC<Props> — тип компонента из React: «функция, которая принимает Props». Внутри него записано
-// то же, что в параметре обычной функции, поэтому GreetFC работает так же, как Greet. Разница —
-// в подсказке: у обычной функции видна её сигнатура, а у компонента на FC — имя типа
+// FC<Props> — то же, что тип в параметре. Разница только в подсказке редактора.
 const GreetFC: FC<GreetProps> = ({ name, age = 18, onHi }) => (
   <p className="text-sm">
     FC: привет, {name}! {age} лет. {/* здесь age: number */}
@@ -42,25 +39,20 @@ const GreetFC: FC<GreetProps> = ({ name, age = 18, onHi }) => (
   </p>
 ); // => FC<GreetProps>
 
-// Что FC добавляет к обычной функции:
-// • возвращаемый тип ReactNode | Promise<ReactNode> — компонент может вернуть строку, null или промис
-// • необязательное поле displayName — имя компонента в отладочных сообщениях React
+// FC добавляет: return ReactNode | Promise<ReactNode> и поле displayName.
 GreetFC.displayName = 'Приветствие';
 
-// Чего у FC нет: в React 19 он больше не добавляет children. Пока children не объявлен в пропсах,
-// не скомпилируется ни один из вариантов:
+// В React 19 FC не добавляет children — без явного поля оба варианта не скомпилируются:
 // <GreetFC name="Анна">текст</GreetFC>
 // <Greet name="Анна">текст</Greet>
 // Type '{ children: string; name: string; }' is not assignable to type 'IntrinsicAttributes & GreetProps'.
-// Типы children — ниже, в разделе children
+// Про children — ниже.
 
-// Почему в новом коде FC не нужен: у обычной функции тип пропсов и так стоит в параметре,
-// возвращаемый тип выводится, а подпись короче
+// В новом коде FC не нужен: подпись короче, return и так выводится.
 
 // ----- children -----
 
-// children — то, что записано между тегами. ReactNode принимает всё, что React умеет рендерить:
-// строку, число, элемент, массив, null и false
+// ReactNode — всё рендеримое: строка, число, элемент, массив, null, false.
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="card">
     <h3 className="mb-2 text-xs font-semibold tracking-wider text-slate-400 uppercase">{title}</h3>
@@ -70,13 +62,13 @@ const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
 
 const count = 0;
 
-// Варианты children и их типы. У строки и числа тип литеральный — как у любого const
+// У строки/числа тип литеральный, как у const.
 const text = 'Просто текст'; // => "Просто текст"
 const amount = 42; // => 42
 const element = <b>жирный текст</b>; // => JSX.Element
 const list = ['Первый', ' Второй']; // => string[]
 const empty = null; // => null
-// «Показать, если есть»: когда показывать нечего, условие возвращает false
+// Условие без элемента даёт false.
 const badge = count > 0 && <b>новое</b>; // => false | JSX.Element
 
 const VARIANTS: { label: string; value: ReactNode; type: string; note: string }[] = [
@@ -84,13 +76,13 @@ const VARIANTS: { label: string; value: ReactNode; type: string; note: string }[
     label: 'строка',
     value: text,
     type: '"Просто текст"',
-    note: 'Текст между тегами — строка. Тип у неё литеральный, как у любого const, а в ReactNode входят все строки.',
+    note: 'Строка между тегами — литеральный тип, как у const.',
   },
   {
     label: 'число',
     value: amount,
     type: '42',
-    note: 'Число тоже можно вывести: в ReactNode входят и числа.',
+    note: 'В ReactNode входят и числа.',
   },
   {
     label: 'элемент',
@@ -102,23 +94,23 @@ const VARIANTS: { label: string; value: ReactNode; type: string; note: string }[
     label: 'массив',
     value: list,
     type: 'string[]',
-    note: 'Массив узлов React выведет по очереди.',
+    note: 'React выведет массив по очереди.',
   },
   {
     label: 'null',
     value: empty,
     type: 'null',
-    note: 'Ничего не рисует, но это допустимый children.',
+    note: 'Ничего не рисует — допустимо.',
   },
   {
     label: 'count > 0 && <b>…</b>',
     value: badge,
     type: 'false | JSX.Element',
-    note: 'count = 0: условие вернуло false, и React ничего не рисует. Здесь ReactNode и JSX.Element различаются.',
+    note: 'count = 0: false не рисуется. Здесь ReactNode ≠ JSX.Element.',
   },
 ];
 
-// С типом children: JSX.Element условие «показать, если есть» уже не пройдёт:
+// С children: JSX.Element false не пройдёт:
 // const StrictPanel = ({ children }: { children: JSX.Element }) => …
 // <StrictPanel>{count > 0 && <b>новое</b>}</StrictPanel>
 // Type 'false | Element' is not assignable to type 'Element'. Type 'boolean' is not assignable to type 'ReactElement<any, any>'.
@@ -127,11 +119,10 @@ const VARIANTS: { label: string; value: ReactNode; type: string; note: string }[
 
 // ----- Обёртка над button -----
 
-// ComponentProps<'button'> — все пропсы элемента button
+// ComponentProps<'button'> — все пропсы button.
 type ButtonElementProps = ComponentProps<'button'>; // => ClassAttributes<HTMLButtonElement> & ButtonHTMLAttributes<HTMLButtonElement>
 
-// Omit убирает type: у нашей кнопки он всегда button. variant — свой пропс.
-// ref в React 19 — обычный пропс, его тип указывают явно
+// Omit убирает type; variant — свой пропс; ref в React 19 — обычный пропс.
 type SaveButtonProps = Omit<ButtonElementProps, 'type'> & {
   variant?: 'primary' | 'secondary';
   ref?: Ref<HTMLButtonElement>;
@@ -145,12 +136,10 @@ const SaveButton = ({ variant = 'primary', className, ...props }: SaveButtonProp
   />
 ); // => ({ variant, className, ...props }: SaveButtonProps) => JSX.Element
 
-// Пропсы готового компонента извлекают так же — когда сам тип пропсов не экспортирован
+// Так же извлекают пропсы чужого компонента.
 type ExtractedProps = ComponentProps<typeof SaveButton>; // => Omit<DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "type"> & { variant?: "primary" | "secondary"; ref?: Ref<HTMLButtonElement>; }
 
 const secondaryProps: ExtractedProps = { variant: 'secondary', disabled: true };
-
-// ----- Демка -----
 
 const GreetDemo = () => {
   const [answer, setAnswer] = useState<string | null>(null);
@@ -216,7 +205,7 @@ const SaveButtonDemo = () => {
   const buttonRef = useRef<HTMLButtonElement>(null); // => RefObject<HTMLButtonElement | null>
   const [focused, setFocused] = useState(false);
 
-  // Клик по кнопке справа не переводит фокус на «Сохранить»: его ставят через ref
+  // Фокус ставят через ref, клик соседней кнопки его не двигает.
   const handleFocus = () => {
     buttonRef.current?.focus();
     setFocused(buttonRef.current === document.activeElement);

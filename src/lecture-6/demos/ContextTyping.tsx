@@ -16,20 +16,16 @@ type ThemeValue = {
   toggle: () => void;
 };
 
-// Осмысленного значения по умолчанию нет: тема появляется только из Provider. Поэтому null,
-// и он попадает в тип
+// Значения по умолчанию нет — null, и он в типе.
 const ThemeContext = createContext<ThemeValue | null>(null); // => Context<ThemeValue | null>
 
-// Значение по умолчанию иногда подменяют, чтобы избавиться от null. TypeScript верит, что там
-// ThemeValue, а вне Provider theme.theme окажется undefined. То же с null!
-// Проверка в хуке честнее: ошибка видна сразу и с понятным текстом
+// Подмена null через as: TS верит, вне Provider будет undefined. Проверка в хуке честнее.
 const CarelessContext = createContext<ThemeValue>({} as ThemeValue); // => Context<ThemeValue>
 
-// Без проверки значение контекста — ThemeValue | null
+// Без проверки тип — ThemeValue | null.
 const useThemeRaw = () => useContext(ThemeContext); // => () => ThemeValue | null
 
-// Поэтому чтение оборачивают в хук: он проверяет, что Provider есть, и возвращает уже ThemeValue.
-// Ошибка получается понятной, а проверять null в каждом компоненте не нужно
+// Хук-обёртка проверяет Provider и возвращает ThemeValue.
 const useTheme = () => {
   const value = useContext(ThemeContext);
   if (value === null) {
@@ -38,7 +34,7 @@ const useTheme = () => {
   return value;
 }; // => () => ThemeValue
 
-// Промежуточный компонент о теме не знает: ни пропсов, ни контекста
+// Промежуточный компонент тему не знает.
 const Layout = ({ children }: { children: ReactNode }) => (
   <div className="rounded-lg border border-dashed border-slate-300 p-3">
     <Text className="mb-2">Layout · тему не знает</Text>
@@ -65,7 +61,7 @@ const ThemeLabel = () => {
 const ProviderDemo = () => {
   const [theme, setTheme] = useState<Theme>('light'); // => [Theme, Dispatch<SetStateAction<Theme>>]
 
-  // value проверяется по типу контекста: отсутствующее поле или опечатка в теме не пройдут
+  // Тип value сверяется с контекстом.
   const value: ThemeValue = {
     theme,
     toggle: () => setTheme(theme === 'light' ? 'dark' : 'light'),
@@ -87,7 +83,7 @@ const ProviderDemo = () => {
   );
 };
 
-// Вне Provider значение — то, что передано в createContext, то есть null
+// Вне Provider — значение по умолчанию (null).
 const RawReader = () => {
   const value = useThemeRaw(); // => ThemeValue | null
   // value.toggle()  // 'value' is possibly 'null'.
@@ -144,7 +140,7 @@ const OutsideProviderDemo = () => {
             через useTheme
           </Button>
         </Row>
-        {/* Граница пересоздаётся при каждом переключении: ошибка от прошлого показа в ней не остаётся */}
+        {/* key=mode: граница свежая при переключении */}
         <DemoBoundary key={mode}>
           {mode === 'raw' && <RawReader />}
           {mode === 'cast' && <CarelessReader />}

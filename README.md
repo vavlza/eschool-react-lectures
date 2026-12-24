@@ -69,7 +69,7 @@ TypeScript в проекте 6-й версии, хотя свежее уже 7-�
 ## Лекция 6
 
 - Тема: Основы TypeScript на примере React
-- Слайды: `./src/lecture-6/slides.pptx`
+- Слайды: https://docs.google.com/presentation/d/16tf5s9izYyKIAU7OzfMupFLol_b2If4hSJiiZErBkio/
 - Демо: `./src/lecture-6/`
 - Основа второй части: [React TypeScript Cheatsheet](https://react-typescript-cheatsheet.netlify.app/)
 
@@ -82,25 +82,26 @@ TypeScript в проекте 6-й версии, хотя свежее уже 7-�
 1. `01-why-types.ts`. Зачем типы. Реальный баг `undefined is not a function` и то, как TypeScript находит его до запуска. Динамическая и статическая типизация, где типы встречаются со значениями (`typeof`, `in`, `instanceof`). Duck typing. Система типов Тьюринг-полная: вычисление в типах и DOOM на типах.
 2. `02-js-in-ts.ts` и `legacy.js`. Расширения `.js`, `.jsx`, `.ts`, `.tsx`. JavaScript внутри TypeScript-проекта: `allowJs` и типы в JSDoc.
 3. `03-basic-types.ts`. Примитивы `string`, `number`, `boolean`, `null`, `undefined`. `any` — красный флаг. `unknown` и проверка предикатом.
-4. `04-inference.ts`. Вывод типов. `const` сохраняет литерал, `let` расширяет его до `string`. Параметры функции аннотируют, остальное выводится. `as const`, `typeof`, `satisfies`.
-5. `05-arrays-tuples.ts`. Массивы и кортежи. `string[]` и `Array<number>`, откуда берётся тип элемента, кортеж `[string, number]` и его необязательные элементы.
-6. `06-unions.ts`. Объединения и пересечения. `string | number`, литералы в объединении, `A & B`, `never`.
+4. `04-arrays-tuples.ts`. Массивы и кортежи. `string[]` и `Array<number>`, откуда берётся тип элемента, кортеж `[string, number]` и его необязательные элементы.
+5. `05-unions.ts`. Объединения и пересечения. `string | number`, литералы в объединении, `A & B`, `never`.
+6. `06-narrowing.ts`. Сужение. Проверки `===`, `typeof` и `in` отсекают члены union. Discriminated union различают по полю-признаку.
 7. `07-interface-vs-type.ts`. `interface` и `type`. Структурная и номинальная типизация, declaration merging и расширение `Window`, что умеет только `type`, `extends` против `&`, когда что выбирать.
-8. `08-functions.ts`. Опциональность и перегрузки. `?` в свойствах и параметрах, `?.`, `??`, `!`, перегрузки на примере `document.createElement`.
-9. `09-narrowing.ts`. Сужение. Проверки `===`, `typeof` и `in` отсекают члены union. Discriminated union различают по полю-признаку.
-10. `10-filter.ts`. `filter`. Тип результата зависит от предиката: проверка одним выражением — и TypeScript 5.5+ выводит предикат сам, несколько `return` или `Boolean` — нужен явный предикат `is`. Поле внутри объекта `filter` не сужает.
-11. `11-map.ts`. `map`. Тип результата — тип того, что вернул колбэк. Ветки с разной формой — аннотация `return`. `[a, b]` — массив, а не кортеж. `flatMap` вместо `map` с `null`.
-12. `12-reduce.ts`. `reduce`. Тип аккумулятора задаёт начальное значение. Отсюда берётся `{} as Record<…>` и понятно, как обойтись.
+8. `08-functions.ts`. Опциональность и обещания компилятору. `?` в свойствах и параметрах, `?.`, `??`, `!`.
+9. `09-inference.ts`. Вывод типов и `satisfies`. `const` сохраняет литерал, `let` расширяет его до `string`. Параметры функции аннотируют, остальное выводится. `as const`, `typeof`, `satisfies` против аннотации и `as`.
+10. `10-overloads.ts`. Перегрузки. Несколько сигнатур над одной реализацией на примере `format` и `document.createElement`.
+11. `11-filter.ts`. `filter`. Тип результата зависит от предиката: проверка одним выражением — и TypeScript 5.5+ выводит предикат сам, несколько `return` или `Boolean` — нужен явный предикат `is`. Поле внутри объекта `filter` не сужает.
+12. `12-map.ts`. `map`. Тип результата — тип того, что вернул колбэк. Ветки с разной формой — аннотация `return`. `[a, b]` — массив, а не кортеж. `flatMap` вместо `map` с `null`.
+13. `13-reduce.ts`. `reduce`. Тип аккумулятора задаёт начальное значение. Отсюда берётся `{} as Record<…>` и понятно, как обойтись.
 
 **Часть 2 — TypeScript в React, по разделам cheatsheet**
 
 Демки в `./src/lecture-6/demos/`.
 
-13. Пропсы компонента: тип в параметре функции и `FC<Props>`, [Typing Component Props](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/basic_type_example), [Function Components](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/function_components), `ReactNode`, [обёртка над HTML-элементом](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#wrappingmirroring), [ref как пропс](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/forward_and_create_ref).
-14. Хуки: `useState<T>`, [Hooks](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/hooks).
-15. События и формы: `React.ChangeEvent<HTMLInputElement>`, [Forms and Events](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/forms_and_events).
-16. Context: [Context](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/context).
-17. Дженерик-компонент: [Generic Components](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#generic-components).
+14. Пропсы компонента: тип в параметре функции и `FC<Props>`, [Typing Component Props](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/basic_type_example), [Function Components](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/function_components), `ReactNode`, [обёртка над HTML-элементом](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#wrappingmirroring), [ref как пропс](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/forward_and_create_ref).
+15. Хуки: `useState<T>`, [Hooks](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/hooks).
+16. События и формы: `React.ChangeEvent<HTMLInputElement>`, [Forms and Events](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/forms_and_events).
+17. Context: [Context](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/context).
+18. Дженерик-компонент: [Generic Components](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#generic-components).
 
 В гайде есть и то, чего в демках нет. Это стоит смотреть по мере надобности: [сужение по пропсам](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#type-narrowing-based-on-props), [полиморфные компоненты](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/patterns_by_usecase#polymorphic-components-eg-with-as-props), [классовые компоненты](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/class_components), [Error Boundary](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/error_boundaries) и [Portals](https://react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/portals), а также справочник по `ComponentProps`, `ReactNode`, `CSSProperties` и `Ref` в разделе API Reference. Типизированный классовый компонент с Error boundary в проекте уже есть — `src/ui/DemoBoundary.tsx`.
 

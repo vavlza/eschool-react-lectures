@@ -11,7 +11,7 @@ type Order = { id: number; paid: boolean };
 
 // ----- useState: тип выводится из начального значения -----
 
-// В union есть null: без проверки поля недоступны. Проверка сужает тип в каждой ветке
+// С null поля недоступны без проверки.
 const orderLabel = (order: Order | null): string => {
   if (order === null) {
     return `не выбрано (${String(order)})`; // здесь order: null
@@ -22,20 +22,19 @@ const orderLabel = (order: Order | null): string => {
 const StateDemo = () => {
   console.log('рендер <StateDemo />');
 
-  // Начальное значение — строка: query имеет тип string, setQuery принимает строку
+  // Тип выводится из начального значения.
   const [query, setQuery] = useState(''); // => [string, Dispatch<SetStateAction<string>>]
 
-  // Начальное значение 'male' вывело бы string, а нужен один из двух вариантов: тип указывают явно
-  // параметром useState<T> — в угловых скобках, как у Array<number>
+  // Нужен один из двух вариантов — тип параметром, как Array<number>.
   const [gender, setGender] = useState<Gender>('male'); // => [Gender, Dispatch<SetStateAction<Gender>>]
 
-  // А здесь тип не указан: проходит любая строка
+  // Без параметра проходит любая строка.
   const [genderPlain, setGenderPlain] = useState('male'); // => [string, Dispatch<SetStateAction<string>>]
 
-  // Пустой массив ничего не говорит о содержимом: без типа получился бы never[]
+  // Пустой массив без типа — never[].
   const [selected, setSelected] = useState<Order[]>([]); // => [Order[], Dispatch<SetStateAction<Order[]>>]
 
-  // Выбранного заказа может не быть: null добавляют в union, а не подменяют пустым объектом
+  // Может не быть — null в union, не пустой объект.
   const [order, setOrder] = useState<Order | null>(null); // => [Order | null, Dispatch<SetStateAction<Order | null>>]
 
   const toggle = (id: number) =>
@@ -124,15 +123,13 @@ const StateDemo = () => {
 // ----- useRef: DOM-узел или изменяемое значение -----
 
 const RefDemo = () => {
-  // Для DOM-узла передают null и указывают тип элемента. React сам положит в current узел,
-  // а до монтирования там null
+  // DOM-узел: тип параметром, до монтирования в current null.
   const nameRef = useRef<HTMLInputElement>(null); // => RefObject<HTMLInputElement | null>
 
-  // Для изменяемого значения передают само значение: React его не трогает, а запись в current
-  // рендера не вызывает
+  // Мутабельное значение: запись в current рендера не вызывает.
   const clicksRef = useRef(0); // => RefObject<number>
 
-  // Идентификатор таймера: числом он становится только после запуска
+  // Таймер: числом становится только после запуска.
   const timerRef = useRef<number | null>(null); // => RefObject<number | null>
   const [clicks, setClicks] = useState(0);
   const [timerStatus, setTimerStatus] = useState('таймер не запущен');
@@ -201,7 +198,7 @@ type Action = { type: 'increment'; by: number } | { type: 'set'; value: number }
 
 const initialState: State = { count: 0 }; // => State
 
-// Возвращаемый тип аннотируют: тогда ветка, вернувшая что-то другое, подчёркивается в самой ветке
+// Аннотация return ловит ошибку прямо в ветке.
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'increment':
@@ -209,7 +206,7 @@ const reducer = (state: State, action: Action): State => {
     case 'set':
       return { count: action.value }; // здесь action: { type: "set"; value: number; }
     default: {
-      // Новое действие без своей ветки попадёт сюда, и TypeScript подчеркнёт следующую строку
+      // Новое действие без ветки упадёт сюда: action станет never.
       const unhandled: never = action; // здесь action: never
       throw new Error(`Неизвестное действие: ${JSON.stringify(unhandled)}`);
     }
@@ -243,8 +240,7 @@ const ReducerDemo = () => {
 
 // ----- Свой хук: что возвращать -----
 
-// Массив из двух значений TypeScript выводит как «массив из boolean или функции»: какой элемент
-// что означает, он не знает
+// Массив двух значений выводится как union обоих типов.
 // const [isOn, setIsOn] = useToggleTuple();
 // setIsOn(true);
 // This expression is not callable. Not all constituents of type 'boolean | Dispatch<SetStateAction<boolean>>' are callable.
@@ -253,13 +249,13 @@ const useToggleTuple = () => {
   return [on, setOn];
 }; // => () => (boolean | Dispatch<SetStateAction<boolean>>)[]
 
-// as const превращает массив в кортеж: у каждой позиции свой тип
+// as const делает кортеж: у позиции свой тип.
 const useToggle = () => {
   const [on, setOn] = useState(false);
   return [on, setOn] as const;
 }; // => () => readonly [boolean, Dispatch<SetStateAction<boolean>>]
 
-// Значений больше двух — возвращают объект: у полей есть имена, порядок не важен
+// Больше двух значений — объект: у полей есть имена.
 const useCounter = () => {
   const [count, setCount] = useState(0);
   return {

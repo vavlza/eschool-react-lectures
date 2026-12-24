@@ -7,17 +7,12 @@
 
 // ----- Значение одного из нескольких типов -----
 
-// Согласие на рассылку: адрес, true, false или «не спрашивали». Пока значение не проверено,
-// с ним ничего нельзя сделать: не у всех вариантов есть toUpperCase
+// Consent: адрес, true/false или null («не спрашивали»).
 type Consent = string | boolean | null;
 
-// @ts-expect-error
 const toUpper = (value: Consent) => value.toUpperCase();
-// ↳ 'value' is possibly 'null'.
-// ↳ Property 'toUpperCase' does not exist on type 'string | boolean'.
-//   Property 'toUpperCase' does not exist on type 'false'.
 
-// Каждая проверка отсекает варианты, которые в неё не попали. Наведите на value в каждой ветке
+// Каждая проверка отсекает лишние варианты.
 const describeConsent = (value: Consent): string => {
   if (value === null) {
     return 'не спрашивали';
@@ -34,7 +29,7 @@ type Circle = { kind: 'circle'; radius: number };
 type Rect = { kind: 'rect'; width: number; height: number };
 type Shape = Circle | Rect;
 
-// После case 'circle' остаются только круги, поэтому shape.radius доступно без проверок
+// После case 'circle' остаются только круги.
 const describeShape = (shape: Shape): string => {
   switch (shape.kind) {
     case 'circle':
@@ -44,10 +39,9 @@ const describeShape = (shape: Shape): string => {
   }
 };
 
-// В describeShape нет ветки default: TypeScript знает, что все виды обработаны. Добавьте в union
-// третий вид фигуры — и функция подчеркнётся: для новой фигуры ветки нет
+// default нет: TS видит, что все варианты обработаны (новый член union подсветится).
 
-// Вместо kind можно проверить наличие поля: radius есть только у круга
+// То же через in: radius есть только у круга.
 const area = (shape: Shape): number => {
   if ('radius' in shape) {
     return Math.PI * shape.radius ** 2; // здесь shape: Circle
@@ -57,19 +51,11 @@ const area = (shape: Shape): number => {
 
 // ----- Что компилятор говорит без сужения -----
 
-// Проверки не было — TypeScript не знает, круг это или прямоугольник, и не пропускает доступ к полю
-// @ts-expect-error
+// Без проверки TS не знает, круг это или прямоугольник.
 const radiusOf = (shape: Shape) => shape.radius;
-// ↳ Property 'radius' does not exist on type 'Shape'.
-//   Property 'radius' does not exist on type 'Rect'.
 
-// Опечатка в литерале. С типом kind: string сравнение скомпилировалось бы и всегда было бы false
-// @ts-expect-error
+// Опечатка в литерале: с kind: string сравнение молча было бы всегда false.
 const isCircle = (shape: Shape) => shape.kind === 'Circle';
-// ↳ This comparison appears to be unintentional because the types '"circle" | "rect"' and '"Circle"' have no overlap.
 
-// Круг без радиуса не собирается. По kind TypeScript понял, что имелся в виду круг, и проверил его поля
-// @ts-expect-error
+// Круг без radius не собирается: kind подсказал TS, какой тип нужен.
 area({ kind: 'circle' });
-// ↳ Argument of type '{ kind: "circle"; }' is not assignable to parameter of type 'Shape'.
-//   Property 'radius' is missing in type '{ kind: "circle"; }' but required in type 'Circle'.

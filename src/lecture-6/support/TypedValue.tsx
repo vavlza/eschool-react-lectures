@@ -3,7 +3,7 @@ import Row from '../../ui/Row';
 import TypeBadge from './TypeBadge';
 import type { Tone } from './TypeBadge';
 
-// Строка «имя: тип → значение». Тип — тот, что показывает наведение на имя в редакторе
+// Строка «имя: тип → значение».
 const TypedValue = ({
   name,
   typed,

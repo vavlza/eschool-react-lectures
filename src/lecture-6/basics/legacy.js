@@ -1,7 +1,6 @@
-// Обычный JavaScript: типы в нём не записывают. TypeScript всё равно читает этот файл — благодаря
-// allowJs в tsconfig.json — и берёт типы из комментариев JSDoc
+// Обычный JS. TS читает файл благодаря allowJs и берёт типы из JSDoc.
 
-// Типы для TypeScript — в комментарии JSDoc над функцией. Сам код остаётся чистым JavaScript
+// Типы — в JSDoc, код остаётся JS.
 /**
  * Считает сумму заказа
  * @param {number[]} amounts — цены позиций
@@ -11,7 +10,7 @@ export function total(amounts) {
   return amounts.reduce((sum, amount) => sum + amount, 0);
 }
 
-// А здесь JSDoc нет: у параметров TypeScript видит any и ничего не проверяет
+// Без JSDoc параметры — any, ничего не проверяется.
 export function format(amount, currency) {
   return `${amount} ${currency}`;
 }
