@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Button from '../../ui/Button';
-import FlashingCard from '../../ui/FlashingCard';
+import Card from '../../ui/Card';
 import Row from '../../ui/Row';
 import CheckboxField from '../support/CheckboxField';
 import Field from '../support/Field';
@@ -84,7 +84,7 @@ const UncontrolledForm = () => {
   };
 
   return (
-    <FlashingCard title="Анкета" className="max-w-md">
+    <Card title="Анкета" className="max-w-md">
       <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3">
         <RenderCount />
         <Field id="uf-firstName" label={LABELS.firstName} name="firstName" required />
@@ -150,7 +150,7 @@ const UncontrolledForm = () => {
           </Row>
         </Row>
       </form>
-    </FlashingCard>
+    </Card>
   );
 };
 

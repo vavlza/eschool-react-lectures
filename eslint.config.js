@@ -43,4 +43,17 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // Файлы лекции 6 для показа в редакторе: результат примера дальше по коду не используется,
+  // ошибки в строках под @ts-expect-error намеренные, тип {} в примерах показывают нарочно, а let
+  // без перезаписи показывает, как литерал расширяется до string
+  {
+    files: ['src/lecture-6/basics/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-empty-object-type': 'off',
+      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': false }],
+      'prefer-const': 'off',
+      'no-useless-assignment': 'off',
+    },
+  },
 ]);
