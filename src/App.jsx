@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { LECTURES, resolveRoute } from './lectures';
 import DemoBoundary from './ui/DemoBoundary';
@@ -54,21 +54,28 @@ function App() {
             {lecture.demos.map((item) => {
               const active = item.id === demo.id;
               return (
-                <a
-                  key={item.id}
-                  href={`#/${lecture.id}/${item.id}`}
-                  className={clsx(
-                    'flex gap-2 rounded-lg px-3 py-1.5 text-sm leading-5',
-                    active
-                      ? 'bg-sky-100 font-medium text-sky-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                <Fragment key={item.id}>
+                  {/* Заголовок части — на первом демке части */}
+                  {item.part && (
+                    <p className="px-3 pt-4 pb-1 text-xs font-semibold tracking-wider text-slate-400 uppercase first:pt-0">
+                      {item.part}
+                    </p>
                   )}
-                >
-                  <span className="w-5 shrink-0 text-right tabular-nums text-slate-400">
-                    {item.number}
-                  </span>
-                  <span className="flex-1">{item.title}</span>
-                </a>
+                  <a
+                    href={`#/${lecture.id}/${item.id}`}
+                    className={clsx(
+                      'flex gap-2 rounded-lg px-3 py-1.5 text-sm leading-5',
+                      active
+                        ? 'bg-sky-100 font-medium text-sky-700'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    )}
+                  >
+                    <span className="w-5 shrink-0 text-right tabular-nums text-slate-400">
+                      {item.number}
+                    </span>
+                    <span className="flex-1">{item.title}</span>
+                  </a>
+                </Fragment>
               );
             })}
           </aside>
@@ -80,10 +87,15 @@ function App() {
             {demo.note && <p className="mt-2 max-w-3xl text-slate-500">{demo.note}</p>}
             {demo.file && <p className="mt-1 font-mono text-xs text-slate-400">src/{demo.file}</p>}
             <div className="mt-6">
+              {/* Файл с пометкой editor показывают в редакторе: в приложении его не открыть */}
               {Demo ? (
                 <DemoBoundary key={route}>
                   <Demo />
                 </DemoBoundary>
+              ) : demo.editor ? (
+                <p className="text-slate-500">
+                  Этот файл открывают в редакторе: в приложении здесь только пояснение.
+                </p>
               ) : (
                 <p className="muted">Файл демо не найден</p>
               )}

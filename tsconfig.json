@@ -25,5 +25,8 @@
     "allowJs": true,
     "checkJs": false
   },
-  "include": ["src"]
+  /* Файлы лекции 6 для показа в редакторе проверяются со своим tsconfig.json: в примерах результаты
+     дальше по коду не используются */
+  "include": ["src"],
+  "exclude": ["src/lecture-6/basics"]
 }
