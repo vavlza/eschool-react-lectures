@@ -1,0 +1,18 @@
+{
+  "name": "lecture-6",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@eschool/lecture": "*",
+    "@eschool/ui": "*",
+    "@eschool/vite-config": "*",
+    "clsx": "^2.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

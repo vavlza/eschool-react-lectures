@@ -3,26 +3,21 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "typecheck": "tsc --noEmit && tsc -p src/lecture-6/basics --noEmit",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "preview": "node scripts/preview.mjs",
+    "typecheck": "tsc --noEmit && tsc -p apps/lecture-6/src/basics --noEmit",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@hookform/resolvers": "^7.0.25",
-    "clsx": "^2.1.1",
-    "formik": "^2.4.9",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-hook-form": "^7.94.0",
-    "yup": "^1.7.1",
-    "zod": "^4.6.7"
+    "format": "prettier --write ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@module-federation/vite": "^1.26.2",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",

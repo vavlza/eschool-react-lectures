@@ -6,10 +6,11 @@ import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  // src/lecture-*/demos/html — демо на чистом HTML, они открываются как есть, без сборки. Линтер их не проверяет
-  globalIgnores(['dist', 'src/lecture-*/demos/html/**']),
+  // apps/*/public — статические файлы (демо лекции 1 на чистом HTML): vite копирует их в сборку
+  // как есть. Линтер их не проверяет
+  globalIgnores(['**/dist', 'apps/*/public/**']),
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs}'],
     extends: [
       js.configs.recommended,
       reactHooks.configs.flat.recommended,
@@ -43,11 +44,18 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // Скрипты и конфигурация сборки выполняются в Node, а не в браузере
+  {
+    files: ['**/*.mjs', '**/vite.config.{js,ts}', 'packages/vite-config/**', 'eslint.config.js'],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
   // Файлы лекции 6 для показа в редакторе: результат примера дальше по коду не используется,
   // ошибки в строках под @ts-expect-error намеренные, тип {} в примерах показывают нарочно, а let
   // без перезаписи показывает, как литерал расширяется до string
   {
-    files: ['src/lecture-6/basics/**/*.ts'],
+    files: ['apps/lecture-6/src/basics/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-empty-object-type': 'off',

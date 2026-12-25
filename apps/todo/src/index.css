@@ -1,0 +1,516 @@
+/* Стили приложения. Оно работает и внутри лекции, и на отдельной странице, поэтому глобальные
+   правила — только под корнем .todo-app: у страницы, в которую приложение встроили, остаются свои
+   шрифты и цвета. Стиль отдельной страницы лежит в page.css, его подключает main.jsx */
+.todo-app {
+  --bg: #f3f5f9;
+  --surface: #fff;
+  --surface-muted: #f7f8fb;
+  --line: #dfe3ea;
+  --line-strong: #c7cdd8;
+  --text: #1c2130;
+  --muted: #667085;
+  --accent: #5b5bd6;
+  --accent-strong: #4747c2;
+  --accent-soft: #ececfb;
+  --ring: rgba(91, 91, 214, 0.25);
+  --ok: #12805c;
+  --ok-soft: #e3f5ed;
+  --idle: #5b6475;
+  --idle-soft: #eef0f4;
+  --warn: #a15c00;
+  --warn-soft: #fdf0d8;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  min-width: 320px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  /* Размеры и переломы адаптива считаются от ширины самого приложения, а не окна: в лекции
+     приложение уже окна */
+  container-type: inline-size;
+}
+
+/* Сброс без специфичности: любое правило с классом его перебивает */
+:where(.todo-app, .todo-app *, .todo-app *::before, .todo-app *::after) {
+  box-sizing: border-box;
+}
+
+:where(.todo-app h1, .todo-app h2, .todo-app p) {
+  margin: 0;
+}
+
+.todo-app button,
+.todo-app input {
+  font: inherit;
+}
+
+.todo-app button {
+  cursor: pointer;
+}
+
+.todo-app ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ----- Шапка: название и счётчики ----- */
+
+.app {
+  display: grid;
+  gap: 20px;
+  width: min(1040px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 32px 0 40px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: end;
+}
+
+.eyebrow {
+  margin-bottom: 6px;
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.todo-app h1 {
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hero-text {
+  max-width: 56ch;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+/* Счётчики — одна планка, разделённая линиями, а не три отдельные карточки */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(104px, auto));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.stat-card {
+  padding: 12px 16px;
+  border-left: 1px solid var(--line);
+}
+
+.stat-card:first-child {
+  border-left: 0;
+}
+
+.stat-card span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat-card strong {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Счётчики «в работе» и «завершено» подкрашены цветом своего статуса */
+.stat-card:nth-child(2) strong {
+  color: var(--warn);
+}
+
+.stat-card:nth-child(3) strong {
+  color: var(--ok);
+}
+
+/* ----- Панель: форма, фильтры и список задач ----- */
+
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.task-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.task-form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.task-form-field span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.task-form-field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.task-form-field input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.task-form button {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.task-form button:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Фильтры — вкладки с подчёркиванием */
+.filters {
+  display: flex;
+  gap: 2px;
+}
+
+.filter-button {
+  margin-bottom: -1px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filter-button:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.filter-button.is-active {
+  border-bottom-color: var(--accent);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.toolbar-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Задачи — строки одной таблицы, а не отдельные карточки */
+.task-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  animation: row-in 160ms ease-out;
+}
+
+.task-card:last-child {
+  border-bottom: 0;
+}
+
+.task-card:hover {
+  background: var(--surface-muted);
+}
+
+.task-card.is-done::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--ok);
+}
+
+.task-check {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+}
+
+.task-check input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+}
+
+.task-check span {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.task-check:hover span {
+  border-color: var(--accent);
+}
+
+.task-check input:checked + span {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.task-check input:checked + span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  width: 5px;
+  height: 10px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.task-check input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.task-content {
+  min-width: 0;
+}
+
+.task-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.todo-app h2 {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.task-card.is-done h2 {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.task-meta {
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.state-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.state-1 {
+  border-color: var(--line);
+  background: var(--idle-soft);
+  color: var(--idle);
+}
+
+.state-2 {
+  border-color: #efd7a6;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.state-3 {
+  border-color: #bfe3d2;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.task-actions button {
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.task-actions button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.task-actions .ghost-button,
+.task-actions .ghost-button:hover {
+  border-color: transparent;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.empty-state p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Переломы адаптива считают от ширины самого приложения: в лекции оно уже окна */
+@container (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (max-width: 560px) {
+  .app {
+    width: calc(100% - 24px);
+    padding: 24px 0 32px;
+  }
+
+  .task-form {
+    grid-template-columns: 1fr;
+  }
+
+  .task-form button {
+    justify-self: start;
+  }
+
+  /* Кнопки действий переходят под текст задачи */
+  .task-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .task-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+@container (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .stat-card:first-child {
+    border-top: 0;
+  }
+}

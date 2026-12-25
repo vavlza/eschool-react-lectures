@@ -1,0 +1,23 @@
+{
+  "name": "lecture-5",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@eschool/lecture": "*",
+    "@eschool/ui": "*",
+    "@eschool/vite-config": "*",
+    "@hookform/resolvers": "^7.0.25",
+    "clsx": "^2.1.1",
+    "formik": "^2.4.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "yup": "^1.7.1",
+    "zod": "^4.6.7"
+  }
+}

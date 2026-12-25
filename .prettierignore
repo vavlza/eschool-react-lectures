@@ -1,5 +1,5 @@
 dist
 package-lock.json
 
-# src/lecture-*/demos/html — демо на чистом HTML, они открываются как есть, без сборки
-src/lecture-*/demos/html/
+# apps/lecture-1/public/demos/html — демо на чистом HTML: vite копирует их в сборку как есть
+apps/lecture-1/public/demos/html/
