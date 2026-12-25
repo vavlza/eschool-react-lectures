@@ -1,4 +1,4 @@
-export type { Demo, DemoDefinition, LectureDefinition } from './types';
+export type { Demo, DemoDefinition, HtmlPage, LectureDefinition } from './types';
 export { createLecture } from './createLecture';
 export { PortalRoots } from './PortalRoots';
 export { loadLecture, loadLectureMeta } from './remote';

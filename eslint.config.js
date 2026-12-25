@@ -6,8 +6,9 @@ import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  // apps/*/src/demos/html — демо на чистом HTML, они открываются как есть, без сборки. Линтер их не проверяет
-  globalIgnores(['**/dist', 'apps/*/src/demos/html/**']),
+  // apps/*/public — статические файлы (демо лекции 1 на чистом HTML): vite копирует их в сборку
+  // как есть. Линтер их не проверяет
+  globalIgnores(['**/dist', 'apps/*/public/**']),
   {
     files: ['**/*.{js,jsx,mjs}'],
     extends: [

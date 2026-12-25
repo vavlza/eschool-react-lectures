@@ -1,6 +1,7 @@
 import { Fragment, type ComponentType } from 'react';
 import clsx from 'clsx';
 import { DemoBoundary } from '@eschool/ui';
+import { HtmlDemo } from './HtmlDemo';
 import { RemoteDemo } from './RemoteDemo';
 import { readDemoId, routeHash, useHashRoute } from './route';
 import type { Demo, LectureDefinition } from './types';
@@ -22,6 +23,8 @@ export function Lecture({ lecture, demos }: LectureProps) {
     return null;
   }
   const Demo = demo.file ? (demos[`./${demo.file}`] as ComponentType | undefined) : undefined;
+  // Страница на чистом HTML занимает всё поле с контентом по высоте
+  const isPage = Boolean(demo.html);
 
   return (
     <>
@@ -55,7 +58,10 @@ export function Lecture({ lecture, demos }: LectureProps) {
         })}
       </aside>
 
-      <main key={demo.id} className="min-w-0 flex-1 overflow-y-auto p-8">
+      <main
+        key={demo.id}
+        className={clsx('min-w-0 flex-1 overflow-y-auto p-8', isPage && 'flex flex-col')}
+      >
         <h1 className="text-2xl font-bold tracking-tight">
           {demo.number}. {demo.title}
         </h1>
@@ -65,9 +71,24 @@ export function Lecture({ lecture, demos }: LectureProps) {
             apps/{lecture.id}/src/{demo.file}
           </p>
         )}
+        {demo.html && (
+          <p className="mt-1 font-mono text-xs text-slate-400">
+            apps/{lecture.id}/public/{demo.html.file}
+            <a
+              href={demo.html.url}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-4 font-sans text-sky-600 hover:underline"
+            >
+              Открыть отдельно
+            </a>
+          </p>
+        )}
         {demo.remote && <p className="mt-1 font-mono text-xs text-slate-400">{demo.remote}</p>}
-        <div className="mt-6">
-          {demo.remote ? (
+        <div className={clsx('mt-6', isPage && 'flex flex-1 flex-col')}>
+          {demo.html ? (
+            <HtmlDemo title={demo.title} url={demo.html.url} />
+          ) : demo.remote ? (
             <RemoteDemo remote={demo.remote} />
           ) : Demo ? (
             <DemoBoundary>

@@ -1,5 +1,13 @@
 // Данные лекции: их записывают в apps/<лекция>/src/lecture.ts
 
+// Страница на чистом HTML: лекция показывает её во фрейме
+export type HtmlPage = {
+  // Путь относительно public/ лекции: лекция печатает его под заголовком демки
+  file: string;
+  // Адрес страницы на сервере
+  url: string;
+};
+
 // Одна строка сайдбара
 export type DemoDefinition = {
   id: string;
@@ -14,6 +22,8 @@ export type DemoDefinition = {
   editor?: boolean;
   // Демка из другого приложения, 'имя/модуль': имя объявлено в remotes в vite.config.js лекции
   remote?: string;
+  // Демка — страница на чистом HTML из public/ лекции
+  html?: HtmlPage;
 };
 
 export type Demo = DemoDefinition & {

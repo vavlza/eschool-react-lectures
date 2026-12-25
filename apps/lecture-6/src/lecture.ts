@@ -107,6 +107,13 @@ const lecture = {
       file: 'demos/GenericList.tsx',
       note: 'В первой карточке список без дженерика: renderItem получает unknown, и в колбэке приходится писать as Order. Нажмите «билеты»: цена станет undefined, и TypeScript ни о чём не предупредил. Во второй карточке List<T>: T выводится из items и связывает getKey и renderItem с тем же типом, поэтому в колбэках не нужны аннотации, а order.price не компилируется.',
     },
+    {
+      id: 'todo-app',
+      part: 'Часть 3 · Перевод приложения на TypeScript',
+      title: 'Список задач: приложение на JavaScript',
+      remote: 'todo/App',
+      note: 'Целое приложение из другого приложения репозитория: оно лежит в apps/todo, а лекция грузит его по Module Federation и показывает в поле с контентом. Приложение написано на JavaScript, без типов. На лекции в него устанавливают TypeScript и переводят файл за файлом: план и команды — в README приложения, apps/todo/README.md.',
+    },
   ],
 } satisfies LectureDefinition;
 
